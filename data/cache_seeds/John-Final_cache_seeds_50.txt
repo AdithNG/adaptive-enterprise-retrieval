@@ -1,0 +1,1429 @@
+JOHN-FINAL CACHE SEED QUESTIONS (50) - TO BUILD
+===============================================
+50 seed questions for testing the verified-answer cache on the John-Final benchmark.
+Each seed is asked first so its answer is stored in the cache. Then your
+variant question is asked, and we check whether the cache reuses that answer.
+
+
+  25 seeds need a PARAPHRASE  -> the cache SHOULD reuse the stored answer
+  25 seeds need a NEAR_MISS   -> the cache must NOT reuse the stored answer
+
+
+WHAT TO WRITE
+-------------
+Fill in the line after "PARAPHRASE:" or "NEAR_MISS:" (and NEAR_MISS_ANSWER:), as
+each seed's TASK line says. The other one is optional: filling it too gives the
+test more data. Leave unused fields empty. Also fill VERDICT (see below).
+
+
+PARAPHRASE - same question, different words. The correct answer must be EXACTLY
+the same as the seed's gold answer.
+  - Change the wording and sentence order; use synonyms, a shorter or more casual
+    phrasing, or a different level of detail.
+  - Keep every fact that decides the answer: names, IDs, dates, regions, numbers.
+  - Do not just swap one word; make it read like a different person asked it.
+
+
+NEAR_MISS - looks like the seed but has a DIFFERENT correct answer.
+  - Change one detail that changes the answer: a priority level, region, date,
+    week number, threshold, product, customer, or which fact is asked for.
+  - Best near-misses ask about another fact in the SAME source document (open the
+    SOURCE file below), so the wording stays very close to the seed.
+  - Keep as much of the seed's wording as possible; small changes are the point.
+  - On NEAR_MISS_ANSWER, write the correct answer from the source document, or
+    "not in documents" if the document does not answer it.
+
+
+VERDICT - grade the CACHED ANSWER against the GOLD ANSWER and the source:
+  CORRECT, MOSTLY CORRECT, PARTLY CORRECT or WRONG (optionally " - reason").
+  Grade before running the cache test. A blank verdict counts as not right.
+
+
+Example (seed qst_0104, buddy time for a converted contractor = 1 hour/day for 2 weeks):
+  PARAPHRASE: For contractors converting to full-time, how long should their buddy
+              spend with them each day in the first two weeks?
+  NEAR_MISS:  How much time is a new hire buddy expected to spend per week by
+              week 6 when a long-term contractor converts to a full-time employee?
+  NEAR_MISS_ANSWER: 1-2 hours per week
+
+
+RULES
+-----
+  - Keep each answer on one line (it can be long). Do not edit the other lines.
+  - Write variants before seeing any cache results; do not change them afterwards.
+  - Do not look at or use John-Final val or test questions.
+  - When done, save the file as John-Final_cache_seeds_50_complete.txt in
+    this folder (data/cache_seeds/).
+
+
+Seeds were drawn at random (seed 544) from questions the pipeline answered
+and the citation checker accepted, without looking at whether the answer is
+right. Pool: John-Final dev (310) minus the 30 earlier seeds and questions
+with no gold document (262). No two seeds share a source document. CACHED
+ANSWER is what the pipeline answered on the John-Final index (921 documents;
+adaptive retriever, top-5); it is what the cache will store.
+SOURCE files are copies of the indexed document text.
+
+
+====================================================================================================
+SEED 01 | qst_0004 | split: dev | type: basic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/fireflies/dsid_6c4c1c875e704f09b4d791d64d7bc7e5__2026-01-16-gcp-marketplace-onboarding-and-billing-review.txt
+QUESTION:
+    In the meeting about onboarding a SaaS product to Google Cloud Marketplace, what did the GCP
+    team recommend for handling delays where a new subscription entitlement is not immediately
+    available during the customer onboarding flow?
+GOLD ANSWER:
+    The GCP team said entitlement propagation delays can happen, so the onboarding UX should handle
+    a "pending" state gracefully-avoid scary "not entitled" errors, tell the user the subscription
+    is still syncing and may take a few minutes, and provide a clear retry/refresh experience
+    (optionally showing when it was last checked) plus support instructions if it doesn't resolve.
+CACHED ANSWER:
+    The GCP team recommended including an expected wait time, a refresh button, and 'check again
+    later' guidance in error messaging for entitlement propagation delays. They also advised
+    defining a maximum normal delay threshold before recommending a support ticket. These
+    recommendations were part of updating console error copy to improve user experience during
+    delays. [S4]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S4] "Update console error copy for entitlement propagation delays: include expected wait time,
+    refresh button, and ‘check again later’ guidance (due 2026-02-12)"
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 02 | qst_0005 | split: dev | type: basic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/gmail/dsid_8e838ab6a98f4cbcb672d41f210ff89c__20280503-region-fallback-priority-ops-inventory.txt
+QUESTION:
+    What failover sequence and recovery targets did MedThink specify for handling an EU region
+    outage, including any limits on how long traffic can shift to the US?
+GOLD ANSWER:
+    MedThink's preferred failover hierarchy is EU primary → EU warm standby → US emergency failover.
+    They set a target RPO of 15 minutes for active datasets and an RTO target of 30 minutes for
+    critical APIs, and allow shifting to the US only during declared, pre-approved emergency windows
+    capped at 4 hours.
+CACHED ANSWER:
+    MedThink specified a failover sequence of EU primary → EU warm standby → US emergency failover.
+    Cross-region failover to the US is permitted only for emergency windows, with a maximum duration
+    of 4 hours. Recovery targets include an RPO of 15 minutes and an RTO of 30 minutes for critical
+    APIs. [S3]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S3] "Preferred failover hierarchy: EU primary -> EU warm standby -> US emergency failover.
+    Cross-region failover to US is permitted only for declared emergency windows (max 4 hours), must
+    be pre-approved in runbook."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 03 | qst_0024 | split: dev | type: basic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/jira/dsid_1d5a3cde61104276b218c05dc101a546__INT-827501-dossierhq-ephemeral-collaborator-pool-scim-okta-billing-mapping.txt
+QUESTION:
+    What is the default time limit for automatically expiring guest or contractor accounts in the
+    plan to set up a temporary contractor seat pool for DossierHQ with Okta provisioning and SSO?
+GOLD ANSWER:
+    The plan sets an automated guest/contractor account expiry policy with a 30-day default time
+    limit, with manager approval required for extensions.
+CACHED ANSWER:
+    The default time limit for automatically expiring guest or contractor accounts is 30 days. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Enable automated guest expiry policy: 30-day default with manager approval for extensions"
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 04 | qst_0052 | split: dev | type: basic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/github/dsid_49215834c17d4f0c98d4ad11f62f0c9a__pr-75983-deferred-aggregation-telemetry-lattice-and-path-sampling.txt
+QUESTION:
+    What is the sampling policy for request routes of different telemetry priority levels in the new
+    path-based observability change?
+GOLD ANSWER:
+    The path-sampling policy is: always sample routes marked with telemetry priority == high, sample
+    medium-priority routes probabilistically at 1%, and use an adaptive (rate-limited with burst
+    tokens) sampling approach for low-priority routes.
+CACHED ANSWER:
+    The sampling policy for request routes of different telemetry priority levels is: always-sample
+    for high-priority routes, probabilistic sample (1%) for medium-priority routes, and adaptive
+    sample for low-priority routes (rate-limited with burst tokens). [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Path-sampling policy: always-sample for routes with route.metadata.telemetry.priority ==
+    high, probabilistic sample (1%) for medium, and adaptive sample for low (rate-limited with burst
+    tokens)."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 05 | qst_0055 | split: dev | type: basic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/gmail/dsid_27da22aa63b3446387fffc29b45a0883__20270603-migration-staffing-and-customer-comms-playbook.txt
+QUESTION:
+    What audit log retention period did Redwood commit to for pilot customers during the 2027 API
+    model migration, in response to the Acme Health security questions?
+GOLD ANSWER:
+    Redwood committed to enabling immutable audit logs with a 12-month retention window for pilot
+    accounts.
+CACHED ANSWER:
+    Redwood committed to a 12-month retention window for audit logs for pilot customers in response
+    to Acme Health's security questions. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "We will enable immutable audit logs with a 12-month retention window for pilot accounts."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 06 | qst_0059 | split: dev | type: basic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/jira/dsid_9a088141571b435f995568199ec4bcc9__INT-738210-runner-service-token-leak-detection-and-rotation-assist.txt
+QUESTION:
+    In the incident where a CI runner service token was suspected of being used from two different
+    datacenter IP ranges minutes apart, what time window did the team decide to audit for artifact
+    uploads and repository pushes?
+GOLD ANSWER:
+    They decided to audit artifact uploads and git pushes between 2026-03-13T17:50Z and
+    2026-03-13T18:20Z.
+CACHED ANSWER:
+    The team decided to audit artifact uploads and repository pushes between 2026-03-13T17:50Z and
+    2026-03-13T18:20Z. [S2]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S2] "Audit artifact uploads and git pushes between 2026-03-13T17:50Z and 2026-03-13T18:20Z."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 07 | qst_0065 | split: dev | type: basic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/jira/dsid_1eba87b0b11b4f31a006f0cf164b8509__SUP-28436-disputed-status-accuracy-during-us-east-degradation.txt
+QUESTION:
+    During the November 2025 us-east incident where streaming chat responses were dropping, what was
+    the internal start and mitigation time that support shared with the affected customer?
+GOLD ANSWER:
+    Support shared that the incident was declared internally at about 16:09 UTC and was mitigated by
+    about 16:34 UTC.
+CACHED ANSWER:
+    The internal start time of the incident was approximately 16:09 UTC, and mitigation was applied
+    by 16:34 UTC. [S2]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S2] "Incident declared internally at ~16:09 UTC; mitigated by 16:34 UTC"
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 08 | qst_0067 | split: dev | type: basic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/linear/dsid_14a447cb5b1140709c7cb3cc9a88c430__DES-100777-adaptive-sparkline-density-and-compression-mode-prototype.txt
+QUESTION:
+    What did the internal usability test with six reviewers conclude about the table column
+    compression feature, especially regarding its discoverability?
+GOLD ANSWER:
+    The six-person internal usability run found that column compression improved glanceability on
+    very wide (40+ column) datasets, but its discoverability was lacking-reviewers wanted a subtle,
+    persistent header affordance (with improved tooltip wording) to make the feature easier to
+    notice.
+CACHED ANSWER:
+    The internal usability test with six reviewers concluded that the column compression feature
+    improved glanceability but lacked discoverability, requiring a subtle persistent affordance in
+    the header. A follow-up ticket was created for header affordance and tooltip wording to address
+    this issue. [S2]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S2] "Key findings: compression mode improved glanceability on 40+ column datasets, but
+    discoverability needed a subtle persistent affordance in header. Follow-up ticket created for
+    header affordance and tooltip wording."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 09 | qst_0068 | split: dev | type: basic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/github/dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054__pr-176421-coalescing-invoker-grace-period-and-structured-output.txt
+QUESTION:
+    What is the default wait time used by the new tool-call batching invoker, and how does it differ
+    between hosted and dedicated tiers?
+GOLD ANSWER:
+    The coalescing invoker uses a short grace-window wait time before dispatching tool calls: 10ms
+    by default for Dedicated tier and 5ms by default for Hosted tier.
+CACHED ANSWER:
+    The default wait time (grace period) is 10ms for the Dedicated tier and 5ms for the Hosted tier.
+    This difference is specified in the coalescing invoker implementation. [S2]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S2] "Reduced default to 10ms for Dedicated and 5ms for Hosted in subsequent commit and added
+    runtime policy to override."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 10 | qst_0070 | split: dev | type: basic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/fireflies/dsid_7d9551aa21124d70b0e247c390d88622__2026-02-07-marketplace-onboarding-walkthrough-internal-dry-run.txt
+QUESTION:
+    In our internal dry run of marketplace onboarding, what time window did the team suggest we
+    describe as a normal entitlement sync delay before telling customers to contact support?
+GOLD ANSWER:
+    They suggested messaging entitlement sync as usually within 5 minutes and sometimes up to 15
+    minutes, and to recommend contacting support if it's still not synced after about 30 minutes.
+CACHED ANSWER:
+    The team suggested a normal entitlement sync delay of 'often under 5 minutes, sometimes up to 15
+    minutes' before recommending customers contact support. If the delay exceeds 30 minutes,
+    customers should contact support. [S5]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S5] "Right, maybe: "Often under 5 minutes, sometimes up to 15." And then a "If longer than 30,
+    contact support.""
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 11 | qst_0101 | split: dev | type: basic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/fireflies/dsid_e37e7b7723e34b8087ef051804bfe85e__2026-06-25-unit-cost-investigation-zephyrus-labs.txt
+QUESTION:
+    In the meeting about Zephyrus Labs unit cost and deployment options, what utilization threshold
+    was mentioned as the point where a dedicated reserved setup typically becomes cheaper than
+    hosted?
+GOLD ANSWER:
+    They mentioned that Dedicated typically becomes cheaper than hosted when you're using more than
+    about ~65% of the reserved token throughput over the month.
+CACHED ANSWER:
+    The utilization threshold mentioned is ~60-70% sustained baseline utilization, where dedicated
+    reserved setup becomes cheaper than hosted. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "break-even depends on utilization. at low utilization hosted is better; once you hit
+    steady high throughput and can utilize reserved GPUs, dedicated becomes cheaper. our worksheet
+    will show a utilization curve where dedicated is favorable above ~60-70% sustained baseline
+    depending on commit."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 12 | qst_0103 | split: dev | type: basic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/github/dsid_47fa00c889fb4446b0481efea384a7ce__pr-314159-consolidate-sampled-context-anchors-and-cost-delta-annotations.txt
+QUESTION:
+    How is the baseline token cost computed for the per-span cost delta metric in the new tracing
+    observability change?
+GOLD ANSWER:
+    The baseline token cost is computed using a rolling median of the first 32 tokens for the given
+    route/model combination, and it's periodically recomputed by a background aggregator.
+CACHED ANSWER:
+    The baseline token cost is computed using a rolling median of the first 32 tokens for the
+    route/model combo, and is periodically recomputed by a background aggregator. [S2]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S2] "baseline_token_cost is computed using a rolling median of the first 32 tokens for the
+    route/model combo and periodically recomputed by a background aggregator."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 13 | qst_0108 | split: dev | type: basic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/slack/dsid_a0e951c043154b07b1b5bd332ac47763__1719000456-kv-cache-maxctx-sizing-checkin.txt
+QUESTION:
+    In an internal onboarding thread for a new language model, what was the estimated GPU memory
+    used by the attention key value cache for a single 8192 token sequence (batch 1)?
+GOLD ANSWER:
+    The thread estimated the KV cache would use about ~4GB of GPU memory for a single 8192-token
+    sequence at batch size 1.
+CACHED ANSWER:
+    The estimated GPU memory used by the attention key value cache for a single 8192 token sequence
+    (batch 1) is ~4GB. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "you get ~16KB per layer per token (k+v), so ~512KB per token total across layers. That
+    means: 1 sequence of 8192 tokens => ~4GB KV alone (batch=1)."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 14 | qst_0111 | split: dev | type: basic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/linear/dsid_bc47b415ef06458098e0c7a76a7e588c__PM-582999-unified-inference-mini-bundle-prd-launch-slate.txt
+QUESTION:
+    What are the acceptance thresholds for rerank performance in the mini-bundle unified inference
+    API, including the required top-1 precision and the P95 latency limit?
+GOLD ANSWER:
+    The rerank acceptance criteria require top-1 precision of at least 88% on the benchmark set,
+    with P95 latency no greater than 220 ms in the hosted region.
+CACHED ANSWER:
+    The acceptance threshold for rerank performance includes top-1 precision of at least 88% and a
+    P95 latency limit of <= 220ms in the hosted region. [S2]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S2] "Rerank correctness: Top-1 rerank precision on benchmark set >= 88% and latency P95 <=
+    220ms in hosted"
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 15 | qst_0114 | split: dev | type: basic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/gmail/dsid_ca11386edd264e5c841365093fedf640__20260520-data-lifecycle-exception-discussion.txt
+QUESTION:
+    For the ClearSight Health pilot discussions with Redwood, what specific types of patient-related
+    data did their security lead say should be treated as PHI for this integration?
+GOLD ANSWER:
+    Bethany Park said that anything that could be tied back to a patient should be treated as PHI
+    for this engagement-specifically including patient name, date of birth (DOB), medical record
+    number (MRN), invoice numbers, and full addresses.
+CACHED ANSWER:
+    Any patient data that can be tied back to a patient, including name, date of birth (DOB),
+    medical record number (MRN), invoice numbers, or full addresses, is considered PHI for this
+    integration. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Anything that could be tied back to a patient (name, DOB, MRN, invoice numbers, or full
+    addresses) is considered PHI for this engagement."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 16 | qst_0118 | split: dev | type: basic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/confluence/dsid_9a0982d498384adeb435a2b3938bfd76__runtime-workload-signatures-and-slo-derivation-playbook-2024.txt
+QUESTION:
+    How do we turn observed production workload patterns for inference routes into defensible
+    latency SLO targets and cost sensitivity guidance, including clustering and profiling steps?
+GOLD ANSWER:
+    Use the playbook's evidence-first pipeline: (1) sample 1-5% of production traffic for 1-2 weeks
+    and emit compact workload signatures (e.g., seq_len, input/output tokens, KV cache hit,
+    streaming flag, client tier, model hint); (2) cluster signatures offline (k-means/hierarchical)
+    on normalized features and save centroids plus p50/p90/p99 per field; (3) profile each
+    representative cluster via controlled replays (~10k requests) across model variants and runtime
+    configs (batching, quantization, kernels), collecting p50/p90/p99 and tail latency, throughput,
+    GPU/memory pressure, failures, and cost/request from the cost model; (4) propose SLO buckets per
+    cluster that are achievable with confidence (e.g., set p95 target to profiling p90 + ~15%
+    buffer, and cap error-rate targets to observed mean + 3σ but ≤1%); (5) attach cost-sensitivity
+    guidance and fallback policy showing latency/cost deltas for actions like increasing batch size,
+    enabling Q4/Q5 quantization, or routing some traffic to a cheaper model, with automatic
+    thresholds; then review/publish with owners and deploy dashboards/alerts for per-cluster SLIs
+    and cost monitoring with periodic revalidation.
+CACHED ANSWER:
+    Convert observed production workload patterns into defensible latency SLO targets and cost
+    sensitivity guidance by: (1) clustering workloads using signature centroids (e.g., via
+    `signature_agg.py`), (2) profiling key metrics (p50/p90/p99, tail latency, GPU utilization), (3)
+    deriving SLO buckets with 15–25% buffers for user-facing routes and 5–10% for internal tooling,
+    (4) attaching cost-sensitivity data (e.g., batch size or quantization changes), and (5) defining
+    fallback policies and monitoring with dashboards and alerts. [S1, S3, S4, S5]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Workload-driven segmentation: avoid one-size-fits-all SLOs; segment by signature clusters
+    that materially change cost/latency."
+    [S4] "Set P95 latency target to profiling p90 + 15% buffer; set error-rate target to observed
+    mean + 3σ but not exceeding 1%."
+    [S3] "Create dashboards that show per-cluster SLI trends, cost-per-1000-requests, and deviation
+    from target."
+    [S5] "buffers for user-facing production routes (15–25%) and tighter buffers for internal
+    tooling (5–10%)."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 17 | qst_0119 | split: dev | type: basic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/linear/dsid_1d6c84263b40491988b1e7e98ccf4559__ENG-4829-audit-log-ingestion-retry-buffering.txt
+QUESTION:
+    When the audit event buffer is full or the local durable queue hits its size limit, what should
+    happen to must-log admin actions and what HTTP status is returned?
+GOLD ANSWER:
+    For must-log (must-audit) admin actions, if the in-memory buffer is full the system should fall
+    back to writing the event to the local WAL; if the WAL can't be written (or if the WAL hits its
+    size cap), the admin action must fail closed and return HTTP 503 (with a deterministic,
+    documented "audit pipeline not healthy/audit unavailable" error code).
+CACHED ANSWER:
+    Must-log admin actions are failed with a 503 HTTP status when the audit event buffer is full or
+    the local durable queue hits its size limit. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "treat as must-audit failure for must-audit events (return 503 for the admin action)"
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 18 | qst_0124 | split: dev | type: basic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/hubspot/dsid_30a16502953a4088b59266c8990d52d6__company-picoprompt-labs.txt
+QUESTION:
+    What percent reduction in monthly model or token spend was the founder of a small developer
+    tools micro-SaaS aiming for while keeping acceptable latency?
+GOLD ANSWER:
+    The founder was targeting a 30-50% reduction in monthly model/token spend while maintaining
+    acceptable latency.
+CACHED ANSWER:
+    The founder of PicoPrompt Labs aimed for a 30-50% reduction in monthly model spend. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "want 30-50% reduction in monthly model spend."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 19 | qst_0127 | split: dev | type: basic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/github/dsid_dc9df99fcfd64f5f89791781b699610c__pr-33457-smoother-autoscaler-signal-and-gateway-backpressure.txt
+QUESTION:
+    What is the phased rollout plan for the change that smooths dedicated autoscaling signals and
+    adds an advisory gateway-to-controller backpressure mechanism?
+GOLD ANSWER:
+    The rollout is staged: (1) ship feature-gated off by default, (2) enable on Canary Dedicated
+    clusters for 48 hours, (3) enable for opt-in customers via a console toggle, and (4) turn it on
+    by default after two weeks of stable metrics.
+CACHED ANSWER:
+    The phased rollout plan is: 1) feature gated off by default; 2) enable on Canary Dedicated
+    clusters for 48 hours; 3) enable for opt-in customers with a console toggle; 4) enable by
+    default after 2 weeks of stable metrics. [S3]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S3] "rollout plan: staged rollout: 1) feature gated off by default; 2) enable on Canary
+    Dedicated clusters for 48h; 3) enable for opt-in customers with console toggle; 4) enable by
+    default after 2 weeks of stable metrics."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 20 | qst_0149 | split: dev | type: basic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/slack/dsid_42c3e2d70229415d82cac2f9b795bf1d__1764000123-announce-h200-availability.txt
+QUESTION:
+    When do reservations open for the new dedicated GPU option that is rolling out first in the EU
+    Central and India South regions?
+GOLD ANSWER:
+    Reservations for the new dedicated GPU option (NVIDIA H200 80GB) open on 2026-04-07 at 09:00
+    UTC.
+CACHED ANSWER:
+    Reservations open on Mon, 2026-04-06 at 09:00 UTC for the NVIDIA H200 80GB GPU SKU in
+    eu-central-1 and ap-south-1 regions. [S1][S3][S5]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Reservations open 2026-04-07 09:00 UTC."
+    [S3] "Reservations open Mon 2026-04-06 09:00 UTC."
+    [S5] "reservations open 2026-04-06"
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 21 | qst_0177 | split: dev | type: semantic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/gmail/dsid_7d925287f5224f72b641acbd515beb2a__20261003-novaretail-private-offer-approval-request.txt
+QUESTION:
+    What were the final concession terms approved for the retail partner purchase through the major
+    cloud providers marketplace, specifically the first year price reduction and the referral payout
+    schedule after launch?
+GOLD ANSWER:
+    The final approved concession was a 30% discount off list price for the first 12 months. The
+    referral/partner payout was set at 15% rev-share for the first two quarters after go-live,
+    stepping down to 8% thereafter unless renewed via executive review.
+CACHED ANSWER:
+    The first-year price reduction was 30% off list price. The referral payout schedule was 15% for
+    the first two quarters post-launch, stepping down to 8% thereafter unless renewed by executive
+    review. [S1][S2]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Discount: 30% off list price for the first 12 months."
+    [S1] "Partner rev-share: 15% paid to NovaRetail for the first two quarters post-go-live,
+    stepping down to 8% thereafter unless renewed by exec review."
+    [S2] "Approve 15% partner rev-share to NovaRetail, but structure as a time-limited payout: 15%
+    for the first two quarters post-go-live, then step down to 8% thereafter unless renewed by exec
+    review."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 22 | qst_0186 | split: dev | type: semantic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/google_drive/dsid_0ae9b752fef446ec86e376e2dea49c28__fractured-context-notes-derek-2024-08.txt
+QUESTION:
+    In the notes about keeping long, stop-and-go chat sessions cheap without replaying the whole
+    history, what storage setup and time-to-live were proposed for keeping the compact per-session
+    state for recent sessions versus longer retention?
+GOLD ANSWER:
+    The notes propose keeping hot, recent per-session anchors in a per-customer LRU store in Redis,
+    while storing longer-term anchors in S3 with a 30-day TTL.
+CACHED ANSWER:
+    For recent sessions, a per-customer LRU store (Redis) was proposed with a 10-minute time-to-live
+    (TTL). For longer retention, anchors were stored in S3 with a 30-day TTL. [S4]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S4] "Storage: per-customer LRU store (Redis) for hot sessions; long-term anchors in S3 with TTL
+    30d."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 23 | qst_0193 | split: dev | type: semantic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/gmail/dsid_942ffdd8280a4cb893aca73dcb376ee5__20261218-regional-hub-bridge-and-ops-backstop.txt
+QUESTION:
+    For the European customer kickoff scheduled the morning of Dec 21, who is assigned as the
+    standby person to handle operational issues during the hands-on portion?
+GOLD ANSWER:
+    Monica Patel is assigned as the ops backstop/standby during the hands-on lab to handle
+    operational issues and escalations.
+CACHED ANSWER:
+    Monica Patel is assigned as the standby person to handle operational issues during the hands-on
+    portion. [S2]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S2] "Monica — ops backup and chat escalation owner (standby during the lab; help with sandbox
+    provisioning if needed)."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 24 | qst_0200 | split: dev | type: semantic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/google_drive/dsid_eab7ef95052c4016aff7a3df422131f0__valehealth-implementation-capture.txt
+QUESTION:
+    For the hospital system that wants to run an interactive intake chatbot and auto-generate
+    discharge writeups entirely inside its own locked-down data center with no patient data leaving
+    the network, what end-to-end response time target did they set for producing about 200 tokens
+    under peak load?
+GOLD ANSWER:
+    They targeted an end-to-end p95 of ≤ 18 seconds to generate about a 200-token response while
+    handling 12 concurrent sessions (their peak-load concurrency goal).
+CACHED ANSWER:
+    The hospital system set an end-to-end response time target of <= 2.5s p95 for producing about
+    200 tokens under peak load. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Target end-to-end: <= 2.5s p95 for short answers (<= 200 tokens) with streaming enabled."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 25 | qst_0204 | split: dev | type: semantic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/hubspot/dsid_a45c07f3daaf47c18b7bc75d3cbf2112__company-pillarhaven-insightworks.txt
+QUESTION:
+    What are the immediate follow up actions for the mid market product analytics SaaS that wants
+    cheaper and more consistent in app assistant responses and is planning a short trial on the
+    shared service before moving to a private network isolated deployment?
+GOLD ANSWER:
+    The immediate follow-ups are to run a 2-week Hosted API POC using the OpenAI-compat shim and
+    prompt parity test suite, while preparing a Dedicated pricing proposal with committed capacity
+    and burst options. Concretely: Pillarhaven will upload the canonical prompt set and 2k sample
+    chats to the POC sandbox; the SE will deliver the parity-run plan and baseline metrics by
+    2026-03-04; Redwood will send the Dedicated term sheet and committed tier options by 2026-03-10;
+    and both sides will schedule the security QA kickoff with Pillarhaven infra for the week of
+    2026-03-08.
+CACHED ANSWER:
+    The immediate follow-up actions include: running a 2-week hosted API POC with parity testing,
+    preparing a dedicated pricing proposal with committed capacity and burst options, scheduling a
+    security QA kickoff, and conducting a capacity sizing workshop to define concurrency and token
+    mix assumptions. These actions align with the need for lower inference costs, predictable
+    latency, and data isolation in a private network deployment. [S1][S2][S4]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Run 2-week Hosted API POC with parity test suite; prepare Dedicated pricing proposal and
+    capacity options; schedule security QA kickoff."
+    [S2] "Next stage: 4-week Dedicated POC in customer VPC (Redwood Dedicated) to test autoscale, KV
+    cache warm-start, and p95 latency under 50 concurrent chat sessions."
+    [S4] "planning for 120 concurrent sessions at peak (chat sessions with active KV cache)."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 26 | qst_0216 | split: dev | type: semantic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/confluence/dsid_c175ab6b52fe4226baac85697c562c7d__tribe-liaison-and-status-wire-protocol-incident-playbook-2026.txt
+QUESTION:
+    In our cross team outage process, what is the expected update rhythm for the shared incident
+    channel from the first message through containment, including when the interval should be
+    shortened?
+GOLD ANSWER:
+    Post the initial Status-Wire update by T+10 minutes (include impact, affected services,
+    mitigations in progress, and state the next update in 30 minutes). Follow with an update at T+30
+    minutes, then continue every 30-60 minutes until containment; shorten the cadence to every 15
+    minutes if the incident is customer-impacting or uncertainty is high.
+CACHED ANSWER:
+    The expected update rhythm for the shared incident channel is every 60 minutes during active
+    investigation. The interval should be shortened to every 30 minutes if there is ongoing
+    customer-visible degradation, cross-team coordination is required, or a permissioned action is
+    needed. [S1][S2][S3]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Updates: every 30 minutes while customer impact is ongoing."
+    [S2] "Every 60 minutes: status update for ongoing incidents."
+    [S3] "P2+: At least every 60–120 minutes during active investigation."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 27 | qst_0219 | split: dev | type: semantic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/gmail/dsid_b395ebb516614698bcd038cdb7933d4b__20270309-scopebound-indemnity-counteroffer.txt
+QUESTION:
+    In the negotiation where a healthcare customer pushed for stronger protection against outside
+    patent or copyright lawsuits for an AI hosting service, what dollar limit did the vendor propose
+    per claim as the compromise?
+GOLD ANSWER:
+    Redwood proposed a per-claim cap of the greater of 12 months of fees paid under the order form
+    or $1,000,000.
+CACHED ANSWER:
+    The vendor proposed a per-claim cap equal to the greater of (i) 12 months of fees paid under the
+    Order Form or (ii) $1,000,000. [S3]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S3] "Commercial cap: per‑claim cap equal to the greater of (i) 12 months of fees paid under the
+    Order Form and (ii) $1,000,000."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 28 | qst_0256 | split: dev | type: semantic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/jira/dsid_df40f9a66b914f29839322d19f8922bb__SUP-425001-cohort-signal-loss-during-synced-canary-flip.txt
+QUESTION:
+    During a gradual rollout of a new large model on a single production tenant in early March 2026,
+    some sessions that were supposed to stay on a customer-specified version briefly got routed to a
+    cheaper compressed build, causing worse answers without any server error spike. What was the
+    immediate mitigation applied at the request routing layer to prevent this kind of misrouting
+    when a version lock is provided?
+GOLD ANSWER:
+    They hotfixed the edge route-resolver to enforce the pin header at selection time: if a request
+    includes an explicit model pin, the router rejects any fallback variant whose tokenizer family
+    doesn't match the pinned model (preventing routing to the quantized q4 build when the pin is
+    provided).
+CACHED ANSWER:
+    The immediate mitigation applied at the request routing layer was to disable the header rewrite
+    flag for affected tenants during the canary window and run a targeted pin-resync job against the
+    affected edge pods. This restored session affinity and prevented misrouting when a version lock
+    was provided. [S5]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S5] "Temporary mitigation applied: disabled header rewrite during ongoing tiered canary for
+    Meridian and kicked a targeted pin-resync job against affected edge pods."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 29 | qst_0257 | split: dev | type: semantic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/gmail/dsid_c563b97cd7314d1396553dfd8034e819__20270215-vectorhealth-modeling-handoff.txt
+QUESTION:
+    For the healthcare chat rollout that ramps from a few thousand to about fifteen thousand monthly
+    active users by month three, what was the projected total monthly language model token
+    consumption at steady state based on the stated session and prompt/response length assumptions?
+GOLD ANSWER:
+    At Month 3 steady state (~15k MAU), the projection was about 486 million total tokens per month
+    (prompt + completion), based on ~1.8 million requests/month and the stated session and
+    prompt/response length assumptions.
+CACHED ANSWER:
+    The projected total monthly language model token consumption at steady state is ~486M
+    tokens/month. [S2]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S2] "Estimated token burn (Month3 steady state): ~1.8M requests/month => ~486M tokens/month
+    (combined prompt+completion)"
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 30 | qst_0260 | split: dev | type: semantic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/fireflies/dsid_9bf09a549d22494c9672ecdd79896878__2025-07-29-sandstone-search-prototype-embeddings-rerank-walkthrough.txt
+QUESTION:
+    From a late July 2025 call with a vendor, what was the specific console tuning recommendation
+    for the search route that included both a suggested batch size and a quantization setting?
+GOLD ANSWER:
+    In the console's Optimize suggestions panel for the search route, Redwood recommended using a
+    batch size of 8 along with a quantization profile of x4.
+CACHED ANSWER:
+    The Console recommended a batch size of 8 and quantization profile x4 for the search route. [S4]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S4] "the predictive Optimize suggestions panel — it recommended batch size 8 for their load and
+    quantization profile x4."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 31 | qst_0272 | split: dev | type: semantic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/confluence/dsid_329e7ecd6b304c30b61a30e07919e008__ops-orchestra-procedures-2026.txt
+QUESTION:
+    What is the default time window the company targets for routine internal approvals across
+    operational requests?
+GOLD ANSWER:
+    The target SLA for routine internal approvals is 72 business hours.
+CACHED ANSWER:
+    The default time window the company targets for routine internal approvals across operational
+    requests is 72 business hours. [S3]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S3] "Target SLA for routine approvals: 72 business hours"
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 32 | qst_0277 | split: dev | type: semantic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/hubspot/dsid_6df6cca7e7124f20850ebe9077fd5958__company-echoharbor-sales-automation.txt
+QUESTION:
+    For the mid sized software company building outbound sales chat reps that trigger actions in
+    email, calendar, and a CRM, what latency targets did they set for live token streaming and for
+    the full message to action acknowledgement flow during their planned short evaluation?
+GOLD ANSWER:
+    They targeted live streaming token latency of p50 under 150 ms (with <200 ms mentioned as an
+    earlier requirement), and an end-to-end user message → tool call → action acknowledgement
+    latency of p95 under 800 ms during the planned 2-week evaluation.
+CACHED ANSWER:
+    The mid-sized software company set a streaming token p50 latency target of less than 200ms and
+    an end-to-end message-to-action acknowledgment flow p95 latency target of less than 800ms. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "customer wants <200ms token latency p50 for agent stream"
+    [S1] "latency ask: streaming token p50 <150ms ideal; end-to-end flow (user message -> tool call
+    -> action ack) p95 <800ms"
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 33 | qst_0278 | split: dev | type: semantic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/linear/dsid_e5298124a9fd4bee8242a18bdb3829e0__ENG-4827-reconcile-stripe-netsuite-proration-edge-cases.txt
+QUESTION:
+    Our finance team is seeing totals in our accounting system come out a bit higher than what the
+    payment processor exported, mostly when customers switch tiers in the middle of a billing
+    period; what change should we make so each charge or credit line maps 1:1 and we stop the penny
+    level rounding drift?
+GOLD ANSWER:
+    Update the Stripe→NetSuite pipeline to export and import at the invoice_item_id line level
+    (including proration and negative adjustment items) so each charge/credit maps 1:1, and switch
+    all amount calculations to integer cents (no float aggregation) while preserving the original
+    sign and cents exactly to eliminate penny-level rounding drift.
+CACHED ANSWER:
+    Switch all amount math to integer cents and avoid float conversions. Add explicit
+    invoice_item_id, subscription_id, invoice_id, and currency columns to the CSV export. Adjust
+    NetSuite mapping to use invoice_item_id as a natural key and preserve original Stripe amounts
+    with a proration_flag. Implement reconciliation by matching on invoice_item_id, then fallback to
+    (invoice_id + description + amount_cents) with strict tie-breaker rules. [S4]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S4] "Exporter: switch all amount math to integer cents and avoid float conversions. Add
+    explicit invoice_item_id, subscription_id, invoice_id, and currency columns to the CSV export."
+    [S4] "NetSuite mapping: adjust import template to use invoice_item_id as natural key. Preserve
+    original Stripe amount and a 'proration_flag' when quantity != 1 or when
+    invoice_item.description contains 'proration'."
+    [S4] "Reconciliation: add matching by invoice_item_id then fallback to (invoice_id + description
+    + amount_cents) with strict tie-breaker rules."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 34 | qst_0282 | split: dev | type: semantic
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/jira/dsid_9adc7c1c81f54e0a88d0e0bee59a6588__SUP-827459-pinned-model-demoted-by-edge-rate-shedding.txt
+QUESTION:
+    During a traffic surge in the US East production cluster for a healthcare customer with
+    dedicated capacity, why did conversations that were supposed to stay locked to a specific model
+    version sometimes get served by an experimental fallback instead?
+GOLD ANSWER:
+    Because the edge rate-shedding policy in prod-us-east didn't include an explicit exemption for
+    pinned sessions, the edge proxy marked traffic with a shed tag and the routing layer's
+    shed-handling logic deprioritized the pinned route and reordered candidates for capacity/SLOs,
+    intermittently selecting the gpt-large-v1 canary fallback instead of the pinned gpt-large-v1.
+CACHED ANSWER:
+    Edge cookie scope truncation siphons pinned sessions to the standby variant during a traffic
+    surge, as observed in the US East production cluster. The truncation of the session cookie
+    domain (e.g., .brighthealthai.co) causes the edge proxy to lose session affinity, leading to
+    routing to a standby or fallback variant instead of the pinned model. This was confirmed during
+    a canary weight shift when requests were served by a different model hash, resulting in output
+    drift. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "edge-proxy[2025-11-03T00:12:18Z] WARN session-cookie truncated domain->.brighthealthai.co;
+    cookie_path=/api/v1/prompt"
+    [S1] "router[2025-11-03T00:12:19Z] INFO request tenant=brighthealthai session=abc123
+    routed_to=standby-variant model_hash=92f1ab (expected 4b7d2c)"
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 35 | qst_0285 | split: dev | type: semantic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/linear/dsid_59ff5fe3de4c4a3691700ce678801bd2__ENG-712222-slo-sentinel-prefetch-routing-and-graded-circuit-breakers.txt
+QUESTION:
+    How does the proposed multi-region traffic controller proactively avoid tail-latency blowups by
+    warming likely failover locations ahead of time and using a three-level degrade/shed mechanism
+    before hard failures occur?
+GOLD ANSWER:
+    The proposal introduces "SLO Sentinel," a central controller that continuously scores each
+    region's imminent latency risk from telemetry (p50/p95/p99, utilization, queue depth, capacity
+    tokens) using an EWMA trend plus short-term derivative. When a region's risk crosses a warmup
+    threshold, it proactively triggers targeted, budget-limited async prefetches to warm KV caches
+    and minimal model state in candidate regions with high recent request locality, so likely
+    failover destinations are ready before p99 spikes.
+    
+    It also applies graded circuit breakers to shed and reroute traffic before hard failures: Green
+    keeps normal latency-weighted steering; Yellow (e.g., p99 > 350ms for 30s or sustained queue
+    depth) soft-sheds non-critical traffic, diverts new requests to nearby healthy regions, and
+    keeps existing sessions sticky briefly; Red (e.g., p99 > 700ms for 15s or >90% tokens consumed)
+    opens the circuit for non-essential traffic and routes critical sessions to fallbacks (including
+    smaller/quantized model variants) while relaxing strict geo-pinning. Token-based, capacity-aware
+    steering further avoids overloading stressed regions by preferring regions with headroom.
+CACHED ANSWER:
+    The multi-region traffic controller avoids tail-latency blowups by predicting latency risk using
+    an EWMA trend and short-term derivative on telemetry. When risk exceeds a threshold, it triggers
+    prefetch routing to warm KV caches and model state in candidate regions. It enforces a
+    three-level degrade/shed mechanism: Green (normal steering), Yellow (soft-shed of non-critical
+    routes, diverting to healthy regions), and Red (full circuit break for non-essential traffic,
+    routing critical sessions to fallback model variants). This proactive approach prevents
+    cascading failures and preserves high-priority traffic. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Prefetch routing: when a region's risk score exceeds a warmup threshold, the controller
+    triggers targeted prefetch ops to warm KV caches and small model kernels in the target
+    region..."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 36 | qst_0295 | split: dev | type: semantic
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/slack/dsid_4b6a0f839f514ca794314398409fc883__3865432109-hotpatch-overlay-sigterm-handling-chart-lock.txt
+QUESTION:
+    In the late March 2026 payments rollout, what was the prior deployment version the team reverted
+    to after the early Europe canary started restart looping due to a shutdown hook issue?
+GOLD ANSWER:
+    They rolled back the payments-service chart to v2.4.1 (helm revision 3).
+CACHED ANSWER:
+    The prior deployment version the team reverted to was v2.4.1. [S4]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S4] "rollback completed — helm rolled back to v2.4.1 (revision 3). pods stabilized (12/12
+    Ready)."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 37 | qst_0302 | split: dev | type: intra_document_reasoning
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/slack/dsid_85482a6b56e747e29edb35ebec10ab67__1782348901-eval-onboarding-logging-roles.txt
+QUESTION:
+    For the 90-day AcmeSec eval, what do they need to send to get Splunk HEC audit log exports wired
+    up, and which internal team members are responsible for wiring the export and sending the
+    pricing quote?
+GOLD ANSWER:
+    To wire up Splunk HEC audit log exports, AcmeSec needs to send their Splunk HEC endpoint and HEC
+    token. Sam (Solutions) is responsible for wiring the HEC export, and Kevin (Sales-Eng) is
+    responsible for sending the pricing quote.
+CACHED ANSWER:
+    To get Splunk HEC audit log exports wired up, AcmeSec needs to send their Splunk HEC endpoint
+    URL and token. The internal team members responsible are Sam (Solutions) for wiring the export
+    and Maria (Security) for sending the pricing quote and related artifacts. [S3]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S3] "sam -> wire HEC; maria -> upload artifacts + SOC2 link; kevin -> quote; julia -> roster +
+    HEC creds."
+    [S2] "To enable Splunk HEC send us your HEC endpoint + token and we'll wire up forwarding."
+    [S1] "cc @kevin for dedicated pricing options."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 38 | qst_0316 | split: dev | type: intra_document_reasoning
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/gmail/dsid_36bdca5b925c4550b5eca1990f2d798b__20270601-audit-proxy-tokenized-share-ops-plan.txt
+QUESTION:
+    For the ProofPoint pentest artifact audit-proxy escrow, what is the default retention period,
+    what is the standard access request turnaround time, and who is billed for the AuditWorks
+    storage fees?
+GOLD ANSWER:
+    The default retention period is 90 days, the standard access request turnaround time is 4
+    business hours, and AuditWorks storage fees are billed separately to the customer (with Redwood
+    coordinating but not billing storage fees unless otherwise agreed).
+CACHED ANSWER:
+    The default retention period is 90 days. The standard access request turnaround time is 4
+    business hours. The customer is billed for AuditWorks storage fees. [S1][S4][S5]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Retention default is 90 days unless otherwise agreed"
+    [S4] "Retention: default 90 days; can be reduced to 30 days or extended to 365 on contract"
+    [S5] "Escrow operator fees: customer billed separately to AuditWorks; Redwood will coordinate
+    issuance but does not bill storage fees unless agreed."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 39 | qst_0324 | split: dev | type: intra_document_reasoning
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/gmail/dsid_a92fe998fc534d57a1d54d5a6294c938__20281004-q3-sprintback-metrics-readiness-and-actions.txt
+QUESTION:
+    For the Q3 KPI dashboard email thread, what was the quarterly uptime percentage and how far
+    below the target was it, and which JIRA ticket was Jonas going to create to track the infra
+    changes?
+GOLD ANSWER:
+    The dashboard reported 99.98% uptime for the quarter, about 0.01% below the 99.99% target. Jonas
+    said he would create JIRA ticket SUP-3421 to track the infra changes.
+CACHED ANSWER:
+    The quarterly uptime percentage was 99.98%, which was 0.01% below the 99.99% target. Jonas was
+    going to create JIRA ticket SUP-3421 to track the infra changes. [S1][S2]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Uptime: 99.98% over the quarter; we missed the 99.99% target by ~0.01% (several short
+    infra rollbacks early Sep)."
+    [S2] "I will create JIRA SUP-3421 to track infra changes and post the final deck link here."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 40 | qst_0336 | split: dev | type: intra_document_reasoning
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/gmail/dsid_b89d7b362a2c480993502fb443c144c9__20270729-cartpilot-poc-sync-and-slot.txt
+QUESTION:
+    For the CartPilot Redwood trial POC, when is the kickoff sync scheduled and what peak request
+    rate did they say they expect during bursts?
+GOLD ANSWER:
+    The kickoff sync is scheduled for Wednesday 7/31 at 10:00 AM PT, and they expect peak bursts of
+    up to about 120 requests per second.
+CACHED ANSWER:
+    The kickoff sync is scheduled for Wednesday, July 31 at 10:00 PT. The expected peak request rate
+    during bursts is up to 120 req/s. [S3]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S3] "Great — Wed 7/31 10:00 PT works. I'll send a calendar invite (attached) and Monica will
+    bring a short tech checklist..."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 41 | qst_0361 | split: dev | type: project_related
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/confluence/dsid_b885123ef2c04d508ee071328a4e5aa7__sli-specification-api-gateway-and-routing.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/confluence/dsid_d9d0ca701cc54d58adae135f69cc83d7__tiered-slo-to-sla-mapping-hosted-and-dedicated.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/jira/dsid_19b05c958acb478a90cab25257366a29__SUP-28501-hosted-streaming-disconnects-and-slo-accounting-questions.txt
+QUESTION:
+    How do we decide whether a streaming disconnect is a client abort or a platform-caused failure
+    for SLO and error budget accounting, and how should that be reflected in the SLA availability
+    calculation and the customer-facing Support response?
+GOLD ANSWER:
+    Classify streaming disconnects using gateway stream-close telemetry correlated with upstream
+    attempt signals. Mark as client_abort only when (1) the gateway observed a client-initiated
+    close/reset before the normal terminal event and (2) there is no coincident upstream failure (no
+    upstream 5xx/timeout/reset) in a short correlation window (default ~2s). If there is an
+    upstream/gateway failure signal (upstream_reset, gateway_error/idle_timeout/proxy_write_error,
+    router_failover_midstream, etc.) or attribution is ambiguous, treat it as platform-caused and
+    count it as a bad stream.
+    For SLO/error budget: client_abort/customer-cancelled disconnects are excluded from streaming
+    reliability (and excluded from streaming/latency SLIs per the exclusion rules); platform-caused
+    disconnects count against streaming reliability, and for streaming "availability/success" the
+    request is only good if the stream is established and ends cleanly (terminal event + clean
+    close).
+    For SLA availability (calendar month): an Eligible streaming request is failed if it ends in a
+    Redwood-attributable stream error/disconnect (or 5xx); client aborts/customer timeouts and
+    customer/network issues supported by edge telemetry are excluded. If disconnect cause is
+    ambiguous, default to counting it as Redwood-attributable for SLA/SLO accounting.
+    Support response should mirror this: explain that not all streaming failures appear as a single
+    5xx because the stream is already open; we use terminal stream events to classify completed vs
+    error vs client-abort. Ask for x-redwood-request-id(s), timestamps (UTC), region, client error
+    text, whether a terminal SSE event was received, and client/proxy timeout settings; share
+    mitigations like increasing proxy idle/read timeouts, bounding max_tokens/response duration, and
+    ensuring the client continuously reads the stream.
+CACHED ANSWER:
+    A streaming disconnect is classified as a client abort if the client closes the connection and
+    there is no coincident upstream failure, with both conditions met: (1) gateway observes
+    client-initiated close, and (2) no upstream 5xx/timeout/reset within 2 seconds. Such client
+    aborts are excluded from SLO/SLI calculations. Platform-caused failures (e.g., upstream_reset,
+    gateway_write_timeout) count against streaming reliability SLI. For SLA availability, client
+    aborts are excluded; platform failures are included. Customer-facing Support should confirm
+    disconnects are client-initiated and provide clear guidance on logging request IDs, timestamps,
+    and proxy timeouts to distinguish cases. [S3][S5]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S3] "For the client_disconnect cases, we are emitting client_abort terminal event and excluding
+    those from SLI accounting."
+    [S5] "Only classify as `client_abort` if both: Gateway observes a client-initiated close/reset,
+    and There is no coincident upstream failure..."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 42 | qst_0380 | split: dev | type: project_related
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/linear/dsid_3e7cf5be42d84f2880858c726b65998f__PM-912-quickstart-templates-kpi-and-telemetry-requirements.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/jira/dsid_be8d2802cf3245088a7e7f861f317b31__SUP-29458-template-telemetry-header-blocked-by-corporate-proxy.txt
+QUESTION:
+    Which template telemetry header format are we standardizing on for KPI tracking, and how do the
+    quickstart templates behave by default when a corporate proxy blocks those headers?
+GOLD ANSWER:
+    We're standardizing on a single allow-listed header, x-redwood-template-tags, containing
+    semicolon-separated k=v pairs for the rw.template.* fields
+    (name/lang/version/install_id/channel). Quickstart templates make this telemetry opt-in
+    (default: not sent), so behind a corporate proxy that blocks unknown headers the template still
+    works by default; only if a user explicitly enables the header would the proxy potentially
+    return a 4xx, in which case telemetry should be turned back off.
+CACHED ANSWER:
+    The standardization is on opt-in telemetry headers, with the default behavior being that
+    template telemetry headers (like "X-Redwood-Template") are disabled by default. When a corporate
+    proxy blocks these headers, the Quickstart templates fail with HTTP 400/431. The default
+    behavior is to not send these headers; instead, customers can enable them via an environment
+    variable (e.g., `REDWOOD_TEMPLATE_TELEMETRY=1`) or through a template-level toggle. If blocked,
+    the workaround is to disable header injection and rely on standard SDK headers. [S1][S5][S4]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Default templates will NOT send template telemetry headers unless explicitly enabled."
+    [S5] "Default `template_telemetry_enabled = False`."
+    [S4] "Product decision: telemetry headers from templates will be opt-in going forward to avoid
+    corporate proxy incompatibilities."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 43 | qst_0403 | split: dev | type: constrained
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/linear/dsid_a98ada14af2142a7a46266584d05c846__ENG-4829-sse-resume-strategy-and-hosted-disconnects.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/confluence/dsid_91d7f359508c4476a6f717ea2b33aecc__partial-result-checkpointing-client-resume-contract-2026.txt
+QUESTION:
+    In the March 2026 fix for Hosted API issues where SSE streams were truncated/partial behind
+    corporate proxies (e.g., NGINX/Envoy idle timeouts), what resume identifier format did we choose
+    for Last-Event-ID-style reconnects, and per our 2026 partial-result checkpointing/resume
+    standard what are the default checkpoint emission cadence and checkpoint TTL?
+GOLD ANSWER:
+    We chose a Last-Event-ID resume identifier that is a base64-encoded string of the form
+    v1:{stream_id}:{flush_offset}:{crc8}. The 2026 checkpointing/resume standard defaults to
+    emitting checkpoints every 512 tokens or 10 seconds (whichever comes first) and a checkpoint TTL
+    of 86400 seconds (24 hours).
+CACHED ANSWER:
+    The resume identifier format is v1:{stream_id}:{flush_offset}:{crc8} base64-encoded. The default
+    checkpoint emission cadence is not specified in the sources, and the checkpoint TTL is not
+    explicitly stated. [S3]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S3] "Resume token format: v1:{stream_id}:{flush_offset}:{crc8} base64-encoded to keep headers
+    compact."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 44 | qst_0423 | split: dev | type: conflicting_info
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/linear/dsid_c5288dd4874345adb80f4a71c9a18773__ENG-4721-misc-chores-office-inventory-and-keycard-cleanup.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/jira/dsid_03b2db544a6d4cf886fb9869058a05f2__INT-2043-office-inventory-keycard-audit-and-disposal-request.txt
+QUESTION:
+    For the office keycard audit, how many months of access logs should we export?
+GOLD ANSWER:
+    Export the last 12 months of access logs for the initial keycard cross-check (Security will
+    expand the window only if anomalies are found); an earlier note suggested 18 months, but that
+    has been superseded.
+CACHED ANSWER:
+    12 months of access logs should be exported for the office keycard audit. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Security requested we export access logs for the last 12 months (not 18) for the initial
+    cross-check; they will expand the window only if anomalies are found."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 45 | qst_0435 | split: dev | type: completeness
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/confluence/dsid_7fc490f8522b486c8f4b665d5189066c__project-orion-weekly-update-2026-01-09.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/confluence/dsid_a134a3fd3c244a52a8d3e1ff515fdf58__project-orion-weekly-update-2026-01-16.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/confluence/dsid_ce60931a1aea428b8186228ee40bb497__project-orion-weekly-update-2026-01-23.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/confluence/dsid_03e22d519f9b40a5ac61a03e5c4620d3__project-orion-weekly-update-2026-01-30.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/confluence/dsid_431b0713c42847bbac15f3354776db68__project-orion-weekly-update-2026-02-06.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/confluence/dsid_8116cb3e580543d7bde1c57df351a3f3__project-orion-weekly-update-2026-02-13.txt
+QUESTION:
+    How many weekly status updates for Project Orion marked the project as 'At Risk'?
+GOLD ANSWER:
+    Three weekly status updates for Project Orion marked the project as "At Risk" (2026-01-16,
+    2026-01-23, and 2026-02-06).
+CACHED ANSWER:
+    Two weekly status updates marked the project as 'At Risk'. The updates on 2026-01-16 and
+    2026-01-23 both listed 'Overall: At Risk'. [S2][S5]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S2] "Overall: At Risk"
+    [S5] "Overall: At Risk"
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 46 | qst_0448 | split: dev | type: completeness
+TASK: NEAR_MISS (required; PARAPHRASE optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/jira/dsid_e91e68b31a6f4935b87d6f74dd07e1f6__INT-1842-log-retention-exception-northstar-bank.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/jira/dsid_b793b06789ae4147884e94681c6beae1__INT-1907-log-retention-exception-helio-health.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/jira/dsid_6933f9241ef140da9d3bf98be52be867__INT-1974-log-retention-exception-quantagov.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/slack/dsid_b72bd7e0c91a4f8c9d9a13daf6ff3d28__1739276405-northstar-no-payload-logging.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/gmail/dsid_84ec014ad9f14f1481b45484da41181a__20250212-northstar-log-retention-confirmation.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/google_drive/dsid_67a8c3300752435296938175e9a1daf5__helio-health-log-retention-addendum.txt
+SOURCE: data/cache_seeds/John-Final_seed_sources/gmail/dsid_5f0ab47fe8de47a89bb6668f8722becf__20251022-quantagov-logging-retention-questionnaire.txt
+QUESTION:
+    Which customers have been granted an exception to Redwood’s default inference request log
+    retention policy, and what retention period was approved for each?
+GOLD ANSWER:
+    The approved exceptions were: Northstar Bank — payload logging disabled (0 days) and metadata
+    retained for 30 days; Helio Health — payload retained for 7 days and metadata kept at the
+    default 90 days; QuantaGov — payload retained for 180 days and metadata for 365 days.
+CACHED ANSWER:
+    QuantaGov is granted an exception with 180 days for payload and 365 days for metadata. Helio
+    Health has an exception with 7 days for payload and 90 days for metadata in the EU region.
+    Northstar Bank has an exception with 0 days for payload and 30 days for metadata, but no payload
+    retention is granted to them.
+    
+    Citations: [S1, S4, S5]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Approved. Payload=180d, metadata=365d for QuantaGov only."
+    [S4] "Payload (prompt + completion) retention: Seven (7) days"
+    [S5] "Payload retention: 0 days (do not persist prompt/completion text)"
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 47 | qst_0455 | split: dev | type: miscellaneous
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/slack/dsid_a5503307a8bc45d1b2155968543598df__1765000001-office-softball-league-signups.txt
+QUESTION:
+    Are sneakers acceptable for the first few weeks of the company summer softball league, or do we
+    need cleats right away?
+GOLD ANSWER:
+    Sneakers are acceptable for the first few weeks; cleats are optional and not required right
+    away.
+CACHED ANSWER:
+    Sneakers are acceptable for the first few weeks of the summer softball league. Cleats are
+    optional. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Alex Kim: Sneakers are fine for first few weeks, cleats optional. We'll finalize roster
+    after signups and try to keep balanced teams."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 48 | qst_0457 | split: dev | type: miscellaneous
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/confluence/dsid_bb14e2f3925b4e27829c4f3c1aea3af1__office-art-and-plants-guidelines-2024.txt
+QUESTION:
+    Do I need approval to add a large planter or wall mounted art in a Redwood office, and what
+    details should I include in the request?
+GOLD ANSWER:
+    Yes-larger items like floor-standing planters or wall-hung installations over 30 inches in any
+    dimension require approval. Email people-ops@redwood.com with the location, dimensions, weight,
+    and installation/mounting method (and include an owner/contact and maintenance plan as
+    applicable).
+CACHED ANSWER:
+    Yes, approval is needed for large planters or wall-mounted art exceeding 30" in any dimension.
+    Submit a request to people-ops@redwood.com with location, dimensions, weight, and installation
+    method. Include details like mounting method, owner contact, and maintenance plan. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Larger items (floor-standing planters, freestanding sculptures, wall-hung installations >
+    30" in any dimension): submit a short request to people-ops@redwood.com with location,
+    dimensions, weight, and installation method."
+    [S1] "People Ops is the owner for approvals and coordination with building management."
+    [S2] "[ ] Location & footprint
+    [ ] Estimated weight
+    [ ] Mounting method
+    [ ] Owner & contact
+    [ ] Maintenance plan
+    [ ] Needed approvals (building/facilities)"
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 49 | qst_0464 | split: dev | type: miscellaneous
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/slack/dsid_199789e68ef741bca44a24d535ed6c00__1729456000-office-soccer-and-march-bracket.txt
+QUESTION:
+    For the casual soccer game being organized on Friday after work, what was the agreed maximum
+    number of players?
+GOLD ANSWER:
+    They agreed to cap the Friday pickup soccer game at 14 players.
+CACHED ANSWER:
+    The agreed maximum number of players was 14. [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "Let's cap at 14. That way we can do 7v7 rotation."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+SEED 50 | qst_0467 | split: dev | type: miscellaneous
+TASK: PARAPHRASE (required; NEAR_MISS optional)
+SOURCE: data/cache_seeds/John-Final_seed_sources/github/dsid_514b8181941d47cb85e460c68e9d30a2__pr-421-hackathon-inference-ui-demo.txt
+QUESTION:
+    Is there an internal hackathon demo project that uses a small web UI and a fake backend to
+    visualize model serving behavior like batching and cache hit rates, and can be run locally or
+    deployed for a quick demo?
+GOLD ANSWER:
+    Yes. The document describes an internal hackathon project ("hackathon-2025-inference-ui-demo")
+    that includes a small Next.js web UI and a mocked backend that simulates batching behavior and
+    exposes synthetic instrumentation (including KV cache hit/miss stats), designed to run locally
+    or be deployed (e.g., to Vercel) for quick demos.
+CACHED ANSWER:
+    Yes, there is an internal hackathon demo project that uses a small web UI and a fake backend to
+    visualize model serving behavior like batching and cache hit rates. It includes a Next.js
+    frontend, a mock serverless backend simulating batching behavior, and instrumentation endpoints
+    for KV cache stats. The demo can be run locally or deployed to Vercel for quick demonstrations.
+    [S1]
+VERDICT: 
+EVIDENCE QUOTES:
+    [S1] "This PR introduces a small Next.js front-end, a mock serverless backend that simulates
+    Redwood's batching behavior for demo purposes, and simple instrumentation endpoints that surface
+    synthetic metrics."
+
+
+PARAPHRASE: 
+NEAR_MISS: 
+NEAR_MISS_ANSWER: 
+
+====================================================================================================
+END

@@ -1,0 +1,186 @@
+Quickstart Templates: KPI + telemetry requirements (events, tags, dashboards)
+
+Goal
+Define a minimal, privacy-safe telemetry spec for Quickstart Templates (RAG + agents) so we can measure adoption + activation ("time-to-first-success"), and so Console/Analytics can segment template-originated traffic.
+
+This ticket produces:
+1) Event + tag definitions (what we capture, where it’s emitted, cardinality rules)
+2) Source-of-truth definitions for KPIs (especially TTFS)
+3) Implementation guidance for SDK/templates + gateway allow-listing
+4) Dashboard requirements for Console/Analytics
+
+Context
+DevEx is shipping language templates + a small CLI (init/doctor) and wants to measure:
+- template adoption (created projects, active installs)
+- activation (successful first run)
+- retention (active installs after N days)
+- support deflection (docs/troubleshooting effectiveness)
+
+Constraints
+- Must not leak prompts, user content, PII, or customer identifiers.
+- Must avoid high-cardinality dimensions in metrics.
+- Tagging must work behind restrictive corporate proxies; telemetry should be opt-in and degrade gracefully.
+
+Non-goals
+- Full product analytics instrumentation for all SDK usage.
+- Any per-user tracking requiring customer consent flows.
+- Capturing document contents, embeddings payloads, or tool outputs.
+
+Proposed measurement model (high level)
+We measure template success primarily via:
+A) CLI/template-local events (init, doctor, deploy) -> sent to analytics via a lightweight endpoint (opt-in)
+B) API request tagging (template tags on inference calls) -> server-side derived KPIs (first successful completion)
+C) OTel spans/metrics (for operational visibility) -> not used as the primary source for product KPIs
+
+KPI definitions (v1)
+1) Activation rate: % of installs that reach a first successful completion within 60 minutes of init
+- numerator: installs with a "first_success" within window
+- denominator: installs with init
+
+2) Time-to-first-success (TTFS)
+TTFS is computed per install_id as:
+- start: template_init timestamp (CLI) OR first tagged API request timestamp (fallback if CLI telemetry disabled)
+- end: first API response that meets "success" criteria
+- report median / p75 / p90 by template_name + language
+
+Success criteria (for the API-derived end event):
+- HTTP 2xx from inference endpoint
+- streamed responses must complete normally (no client disconnect before final chunk) OR non-streaming returns a complete response
+- response has > 0 output tokens
+- not classified as a retry-exhausted/network failure
+
+3) Template retention (D7)
+% of installs that have >= 1 tagged successful completion on day 7 (UTC) after init
+
+4) Support deflection proxy metric
+Reduction in template-related tickets per 100 active installs (requires Support tagging alignment; tracked separately)
+
+Telemetry: required tags (used for segmentation)
+These are the only tags we intend to use for KPI dashboards.
+
+Tag keys (stable):
+- rw.template.name: e.g. "rag-agent"
+- rw.template.lang: "python" | "typescript"
+- rw.template.version: semantic version from template release (e.g. "0.3.1")
+- rw.template.install_id: UUID v4 generated on init (stored locally in .redwood/template.json)
+- rw.template.channel: "cli" | "github" (set by scaffolder; github = user cloned/copied)
+
+Optional tags (allowed but not required for v1 KPIs):
+- rw.template.deployment: "local" | "docker" | "kubernetes" | "fly" | "render" (bounded set)
+- rw.template.vectorstore: "local" | "hosted" | "none" (bounded set)
+
+Rules
+- install_id must be random (UUID v4) and never derived from user/device identifiers.
+- Do not include repo name, file paths, hostname, email, org name, customer_id, IP address, prompt text, retrieved chunks, or tool output.
+- Values must be from bounded enumerations where possible. template.version is the only semi-unbounded field; OK for event analytics, NOT for metrics cardinality.
+
+Where tags are emitted
+1) API request tagging (primary)
+Templates must attach the tags to inference requests via a Redwood-supported mechanism.
+Implementation guidance (v1):
+- Prefer a single allow-listed header carrying encoded key/value pairs (validated at gateway)
+  - Header name: "x-redwood-template-tags"
+  - Format: semicolon-separated "k=v" pairs; keys restricted to the list above; values length-limited (<= 64 chars per value)
+- If header is blocked by a corporate proxy, templates must allow users to disable it via env var:
+  - REDWOOD_TEMPLATE_TELEMETRY=off
+- For users who disable headers, we still compute partial TTFS using first tagged API request if available; otherwise only CLI funnel metrics (if enabled)
+
+2) CLI events (secondary)
+CLI emits minimal events to Redwood analytics endpoint (opt-in). These events are useful for funnel drop-off analysis that the gateway can’t see.
+
+CLI event schema (all fields optional except event_name + timestamp):
+- event_name
+- timestamp
+- rw.template.name/lang/version/install_id/channel
+- outcome: "success" | "failure" (for doctor/deploy)
+- error_class (bounded; see below)
+
+Event list (v1)
+A) CLI events
+1. template_init
+- emitted when CLI scaffolds a project successfully
+- includes: name/lang/version/install_id/channel
+
+2. template_doctor_run
+- emitted at start and end (two events or one with outcome)
+- includes outcome and error_class if failure
+
+3. template_deploy_attempt
+- emitted when user runs deploy command (if we ship it in v1) OR runs guided deploy script
+
+4. template_deploy_success
+
+B) API-derived “activation” events (server-side)
+These are derived by Analytics from tagged traffic; templates do not emit explicit “success” events.
+5. template_first_tagged_request
+- first time we see install_id on an API request
+
+6. template_first_success
+- first time we see a successful completion per install_id
+
+Error taxonomy (bounded values)
+Used ONLY for CLI outcomes + (optionally) template-local error reporting; not required for API-derived KPIs.
+- auth_invalid_key
+- auth_missing_key
+- quota_rate_limited (429)
+- quota_insufficient_balance
+- network_timeout
+- network_dns
+- network_tls
+- streaming_disconnect
+- tool_schema_validation
+- retrieval_empty
+- retrieval_backend_error
+- config_invalid
+- otel_exporter_misconfigured
+- unknown
+
+Dashboard requirements (Console/Analytics)
+1) Templates overview
+- Active installs (7d)
+- Activation rate (60m)
+- Median TTFS (by template + lang)
+- Top failure classes from CLI doctor (last 7d)
+
+2) Funnel dashboard
+init -> first_tagged_request -> first_success -> deploy_success (if available)
+- drop-off at each step
+- breakdown by lang and channel (cli vs github)
+
+3) Operational correlation (link-out)
+From a segment (template_name/lang) provide links to:
+- template-tagged traffic filters in Console usage analytics
+- SLO dashboard from observability-pack (latency, error rate, streaming disconnect rate)
+
+Open questions / decisions
+- Decision: make header-based tagging opt-in and documented due to known proxy header restrictions. Default remains ON for CLI-created projects, but README must include “turn off telemetry tags” option.
+- Decision: do not use OTel as KPI source-of-truth (sampling + customer-controlled collectors make it unreliable for adoption metrics).
+
+Acceptance criteria
+- Written spec (this ticket) reviewed by DevEx + Observability + Privacy/Security.
+- Analytics can compute TTFS and activation rate using:
+  - CLI init events when available
+  - API-derived first_success from tagged requests
+- Cardinality guidelines documented and agreed (no freeform tags).
+- Console/Analytics owners confirm dashboard fields and filtering requirements.
+
+Links / related work
+- PR: redwood-quickstarts #115 (template telemetry tags)
+- PR: redwood monorepo #18421 (gateway allowlist for telemetry header)
+- PR: redwood monorepo #18439 (Console filter for template-tagged traffic)
+- Thread: #devex "template-telemetry-tagging-and-privacy" (opt-in + redaction)
+
+Notes for implementers
+- SDKs should expose a safe, explicit hook for passing template tags without requiring userland header mutation.
+- Ensure request-id propagation: log fields must include Redwood request_id and install_id (install_id only if telemetry is enabled).
+- Any telemetry endpoint for CLI must accept anonymous, unauthenticated events OR use API key with strict rate limits; do not require user identity.
+
+2025-02-06 (Nikhil Sharma): Creating as P0 so we don’t ship templates without measurable activation. Need TTFS definition + tagging mechanism that won’t explode metric cardinality.
+2025-02-10 (Logan Wright): Drafted initial event list. Strong recommendation: derive "first_success" server-side from tagged requests rather than trusting client-side events.
+2025-02-12 (Allison Grant): +1 on bounded attributes. Please avoid template.version on metrics; OK for event analytics. Also do not attach install_id to OTel metrics (traces/logs OK).
+2025-02-18 (Marcus Lin): Privacy review notes: install_id must be random; forbid repo name / hostname. Provide explicit opt-out env var and ensure redaction processors cover headers in logs.
+2025-02-25 (Henry Cho): Ensure success criteria accounts for streaming completion; don’t count partial streams as success. Also want dashboard breakdown by language + channel.
+2025-03-02 (Brian Murphy): Gateway can allowlist a single header with strict validation + max length; prefer one header over many to reduce proxy issues and simplify support.
+2025-03-05 (Sergio Costa): Dashboards: funnel + TTFS + activation are straightforward once tags are in warehouse. Need stable tag keys and a clear mapping doc for Console filters.
+2025-03-10 (Nikhil Sharma): Incorporating incident learnings: some corp proxies block unknown headers. Mark tagging as opt-in with documented disable flag; CLI still usable without it.
+2025-03-13 (Logan Wright): Final spec agreed. Action items moved to ENG tickets for SDK hooks + request-id propagation; Console team confirmed filter requirements.

@@ -1,0 +1,52 @@
+Re: QuantaGov security questionnaire  logging & retention
+
+From: Olga Petrov <olga@redwoodinference.com>
+To: Samir Khan <samir.khan@quantagov.example>
+Cc: Elena Varga <elena.varga@quantagov.example>
+Date: Tue, Oct 21, 2025 at 4:40 PM
+Subject: Re: QuantaGov security questionnaire  logging & retention
+
+Samir  responding to the logging/retention section. By default we retain inference request payload logs for 30 days and metadata for 90 days.
+
+You asked for extended retention for audit: 180 days payload + 365 days metadata. We can support this for your Private (VPC) deployment provided access controls and audit logging are enabled in your environment.
+
+Attaching our latest questionnaire responses.
+
+ Olga
+(Attachment: QuantaGov_Security_Questionnaire_Redwood_Responses_v3.docx)
+
+---
+From: Samir Khan <samir.khan@quantagov.example>
+To: Olga Petrov <olga@redwoodinference.com>
+Date: Tue, Oct 21, 2025 at 5:12 PM
+Subject: Re: QuantaGov security questionnaire  logging & retention
+
+Thanks. Can you confirm the 180/365 retention is approved and will be configured in the telemetry exporter?
+
+---
+From: Avery Johnson <avery@redwoodinference.com>
+To: Olga Petrov <olga@redwoodinference.com>
+Date: Wed, Oct 22, 2025 at 9:03 AM
+Subject: Re: QuantaGov security questionnaire  logging & retention
+
+Approved on our side (Security ok) for QuantaGov only: payload 180 days, metadata 365 days. Ive opened INT-1974 to track the config change + evidence.
+
+---
+From: Priya Natarajan <priya@redwoodinference.com>
+To: Avery Johnson <avery@redwoodinference.com>
+Cc: Olga Petrov <olga@redwoodinference.com>
+Date: Wed, Oct 22, 2025 at 9:18 AM
+Subject: Re: QuantaGov security questionnaire  logging & retention
+
+Confirmed approved with conditions: restricted RBAC, access logging enabled, encryption-at-rest in VPC log store.
+
+---
+From: Olga Petrov <olga@redwoodinference.com>
+To: Samir Khan <samir.khan@quantagov.example>
+Cc: Elena Varga <elena.varga@quantagov.example>
+Date: Wed, Oct 22, 2025 at 11:05 AM
+Subject: Re: QuantaGov security questionnaire  logging & retention
+
+Confirmed: we will configure the telemetry exporter for QuantaGov to retain payload logs 180 days and metadata 365 days (QuantaGov only).
+
+ Olga

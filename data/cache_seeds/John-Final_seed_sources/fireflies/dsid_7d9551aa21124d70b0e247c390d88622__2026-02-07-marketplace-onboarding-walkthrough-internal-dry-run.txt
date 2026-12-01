@@ -1,0 +1,429 @@
+Marketplace onboarding walkthrough (internal dry run) — subscription → org provisioning → first key
+
+Internal walkthrough of the end-to-end marketplace onboarding flow to validate the UX and docs before submission. Team identified confusion around org linking for existing Redwood orgs, unclear messaging during entitlement propagation delays (AWS especially), and missing docs for the "already subscribed" and "multiple subscriptions" edge cases. Engineering confirmed expected entitlement API error codes and noted where console should map them to actionable retry guidance. Docs team flagged needed screenshots and a clearer separation of AWS vs GCP steps, plus a single canonical "How marketplace billing maps to usage" section to reduce support tickets.
+AWS/GCP marketplace subscription confirmation and entitlement propagation
+Console entrypoint for marketplace customers (org linking vs create new org)
+Entitlement verification API behaviors and error states
+First API key creation and first successful request path
+Docs gaps: step-by-step, troubleshooting, and where security links live
+Metering dimension/SKU mapping visibility and billing expectations
+Telemetry: funnel events and what we can measure reliably
+Do we want to allow linking a marketplace subscription to an existing org without requiring org owner role, or keep strict owner/admin requirement?
+Should the console show the purchased SKU name (Hosted/Dedicated/Private) or only show entitlements/limits (tokens/min, capacity) to avoid mismatch with marketplace labels?
+What’s the maximum entitlement propagation delay we should message as ‘normal’ before we recommend opening a support ticket?
+Do we need a dedicated troubleshooting page per marketplace (AWS vs GCP), or one shared page with provider-specific callouts?
+Chloe Martin — Update console error copy for entitlement propagation delays: include expected wait time, refresh button, and ‘check again later’ guidance (due 2026-02-12)
+Alex Martinez — Add a marketplace onboarding doc section: ‘Link subscription to existing org’ + required roles/permissions (due 2026-02-11)
+Elliot Price — Add docs troubleshooting for common entitlement error codes (E_ENTITLEMENT_NOT_FOUND, E_SUBSCRIPTION_NOT_ACTIVE, E_ORG_ALREADY_LINKED) with user-facing next steps (due 2026-02-13)
+Cole Summers — Confirm final marketplace billing dimensions displayed in internal billing catalog match AWS/GCP submission fields; share mapping table link for Docs (due 2026-02-10)
+Nadia Rahman — Verify telemetry events fire for retry/refresh clicks and for successful org link completion; propose dashboard for time-to-entitlement (due 2026-02-14)
+Markus Klein — Provide ‘first call’ curl/SDK snippet specifically for marketplace users (includes where to find org slug + API key) to add to docs and example app (due 2026-02-12)
+Run the same dry-run in staging with a fresh AWS subscription and measure entitlement sync latency end-to-end
+Update docs pages and console copy, then re-run internal dry-run focusing on edge cases (existing org + multi-subscription)
+Finalize screenshots/diagram list for marketplace listing assets once the console entrypoint UI is stable
+Send updated onboarding narrative to Partnerships for inclusion in AWS/GCP submission materials
+Meeting header
+Date: 2026-02-07
+Start time: 9:03 AM PT
+Duration: 46 min
+Title: Marketplace onboarding walkthrough (internal dry run) — subscription → org provisioning → first key
+Attendees: Ben Carter, Chris Osei, Markus Klein, Chloe Martin, Ethan Park, Cole Summers, Nadia Rahman, Alex Martinez, Elliot Price, Kira Thompson
+
+Auto-summary (Fireflies)
+- Walked through AWS and GCP marketplace subscription flows and the Redwood console onboarding entrypoint.
+- Identified gaps in error messaging for entitlement delays and missing docs for org linking edge cases.
+- Confirmed expected entitlement verification API responses and discussed telemetry events.
+
+[00:00] Ben Carter: Cool. Okay, we’re recording. This is our internal dry run for marketplace onboarding. Goal is: pretend we’re a buyer coming from AWS or GCP Marketplace, and we go subscription, entitlement, org provision, first key, first request. And we call out every “wait, what?” moment.
+
+[00:19] Chris Osei: Yep, and we’ll capture action items. I’m taking notes. Let’s keep it kind of brutal.
+
+[00:26] Chloe Martin: I can share my screen. I’m in staging console right now.
+
+[00:31] Ben Carter: Great. Chloe, can you start with the “I just subscribed” path?
+
+[00:37] Chloe Martin: Yep. So imagine the marketplace listing sends you to this URL, /onboarding/marketplace. We’ve got the provider selector at the top, AWS or GCP. Right now it defaults to AWS.
+
+[00:49] Elliot Price: Quick flag, we don’t yet have the final vanity URLs. But yeah, conceptually.
+
+[00:54] Chloe Martin: Right. So first step is “Connect your marketplace subscription.” There’s an input for “Account ID” and “Subscription ID.” In AWS it’s the customer identifier, and in GCP it’s the entitlement name.
+
+[01:08] Markus Klein: As a customer, do I know what those are? That’s already, like, a thing.
+
+[01:12] Alex Martinez: That’s my first docs gap. We need screenshots of where to find those in each marketplace portal.
+
+[01:17] Ben Carter: Yeah, plus we need to handle “I don’t have it” and link to “contact procurement admin.”
+
+[01:24] Chloe Martin: Exactly. If I paste in a dummy one, we call the entitlement verification endpoint. Ethan, do you want to confirm what we return when it’s not found?
+
+[01:32] Ethan Park: Sure. In staging right now, the endpoint is returning E_ENTITLEMENT_NOT_FOUND if we can’t match. But… in AWS, for the first like, couple minutes, it might not exist yet because the entitlement sync job hasn’t picked it up.
+
+[01:47] Cole Summers: Or AWS hasn’t actually pushed it yet. That’s the “propagation delay” thing.
+
+[01:51] Ben Carter: So the UX needs to say: “This can take X minutes,” not “you did it wrong.”
+
+[01:57] Chloe Martin: Right now it says, literally, “Not found. Check values.” Which is… not great.
+
+[02:04] Chris Osei: Action item. Chloe, update copy for entitlement delays, with refresh/retry and expected time window.
+
+[02:10] Chloe Martin: Yep.
+
+[02:12] Nadia Rahman: Also, when they hit refresh, can we log an event? Because we want to know how many people get stuck here.
+
+[02:17] Chloe Martin: We added a click event, but I’m not sure if it’s wired on this screen yet.
+
+[02:22] Nadia Rahman: I’ll verify.
+
+[02:25] Ben Carter: Keep going. Let’s assume entitlement is found.
+
+[02:28] Chloe Martin: Okay. When found, we show: “You’re entitled to Redwood Hosted — Marketplace.” And then we ask: “Do you want to create a new Redwood org or link to an existing org?”
+
+[02:40] Markus Klein: That’s good. What happens if they already have an org, but they’re not the owner? Like an engineer set up an org last year.
+
+[02:49] Chloe Martin: Right now we require org admin. If you choose “existing org,” you have to be signed in and have permissions.
+
+[02:56] Alex Martinez: We need to document that, super explicitly. Otherwise support gets “I can’t link.”
+
+[03:01] Elliot Price: And the doc should say “Ask your org owner to link the marketplace subscription.”
+
+[03:05] Ben Carter: Do we want to allow non-admin to request linking? Like a “send request to admin” workflow?
+
+[03:12] Ethan Park: Not in this iteration. That’s product work.
+
+[03:15] Chloe Martin: Yeah, for now we show an error that says, “You don’t have permissions.” But it doesn’t say what to do.
+
+[03:21] Chris Osei: Another action item: improve that error state with guidance.
+
+[03:25] Chloe Martin: Yep.
+
+[03:26] Chloe Martin: Okay, selecting “create new org.” We ask for org name, region preference, and then we show the “data processing region” dropdown.
+
+[03:36] Kira Thompson: Region naming needs to match our residency language. Like “US” vs “us-east-1.” We should use customer-friendly names.
+
+[03:42] Elliot Price: Also, docs need to clarify what region affects. Like model runtime region vs where logs are stored.
+
+[03:48] Ben Carter: We should align with the security packet wording, otherwise we contradict ourselves.
+
+[03:53] Ethan Park: From an implementation standpoint, this sets the control plane region and where inference is served by default. But you can still route per request depending on policy, for Hosted.
+
+[04:03] Markus Klein: That’s too nuanced for onboarding. We should say “Default region for serving and logs” and then “contact us for constraints.”
+
+[04:11] Chloe Martin: When you click “Provision,” it triggers org creation and also ties the entitlement to the org.
+
+[04:18] Cole Summers: And from billing, that’s the moment we start metering under the marketplace account.
+
+[04:22] Ben Carter: Wait, do we meter before linking? Or only after org link?
+
+[04:26] Cole Summers: We meter usage. If there’s no org, there’s no usage. But technically the subscription exists. So yeah, practically after org is created/linked.
+
+[04:33] Nadia Rahman: For telemetry, we should track time from “entitlement verified” to “org linked.” That’s our friction point.
+
+[04:39] Chloe Martin: Here’s the provisioning status screen. It’s a spinner that says “Creating org… syncing entitlements…”
+
+[04:46] Markus Klein: Please add an ETA or at least “usually < 2 minutes.” Otherwise people bounce.
+
+[04:52] Chloe Martin: It currently has no time estimate, just “This may take a few minutes.”
+
+[04:57] Ben Carter: We need the copy to be provider-specific. AWS entitlement delays are longer than GCP, in our experience.
+
+[05:04] Ethan Park: Yep, AWS can be like 5–15 minutes in worst case, if their side is slow. GCP is typically faster.
+
+[05:10] Elliot Price: We should not promise 2 minutes then.
+
+[05:12] Ben Carter: Right, maybe: “Often under 5 minutes, sometimes up to 15.” And then a “If longer than 30, contact support.”
+
+[05:20] Dev Patel: (joins late) Sorry, I’m late—support call ran over.
+
+[05:23] Ben Carter: Hey Dev. Perfect timing. We’re on the “entitlement delay” messaging. What’s your preference for escalation?
+
+[05:29] Dev Patel: If it’s over 30 minutes, open a ticket. But we should also ask them to confirm the subscription is ‘Active’ in the marketplace portal. Half the time it’s ‘Pending acceptance’ or whatever.
+
+[05:39] Chloe Martin: Good point. We can add a link “Check subscription status in AWS/GCP portal.”
+
+[05:44] Alex Martinez: Docs can include that as step zero. “Confirm subscription is active.”
+
+[05:49] Chris Osei: Captured.
+
+[05:52] Chloe Martin: Okay, provisioning completed. Now we land in “Create your first API key.”
+
+[05:58] Markus Klein: This is good. Do we also show the model name to test against?
+
+[06:02] Chloe Martin: We show a suggested model in a dropdown. It’s currently “rw-llama-3.1-70b-instruct” in staging.
+
+[06:09] Markus Klein: That might not exist in every region or SKU.
+
+[06:12] Cole Summers: Also, for Dedicated and Private SKUs it’s different, not just a model list.
+
+[06:17] Kira Thompson: Our docs need to branch here: Hosted marketplace SKU gets “call the API.” Dedicated gets “request capacity + provisioning steps.” Private gets “deployment kickoff.”
+
+[06:25] Ben Carter: Yeah. This dry-run is mostly Hosted path, but we should at least note where Dedicated/Private diverge.
+
+[06:32] Chloe Martin: After key creation, we show a code snippet: curl, Python, Node. It’s pulling the org slug and the base URL.
+
+[06:41] Alex Martinez: Can we include a “copy to clipboard” and a “run in browser” button?
+
+[06:45] Chloe Martin: Copy exists. “Run in browser” not yet.
+
+[06:49] Markus Klein: For first success, a simple “Test request” button helps. Especially when their environment variables aren’t set.
+
+[06:55] Ben Carter: Agree. But might be out of scope.
+
+[06:58] Ethan Park: It’s also a security question: we’d be issuing a request from the console environment.
+
+[07:03] Marcus Lin: (briefly) Just make sure it doesn’t leak keys in logs or analytics.
+
+[07:07] Nadia Rahman: Right now we redact the key, but I’ll double-check.
+
+[07:11] Chloe Martin: Okay, now we simulate first request. Markus, you want to drive? You can use the sample curl.
+
+[07:17] Markus Klein: Sure. (typing) Okay, I’m getting a 401.
+
+[07:22] Chloe Martin: Wait—did it include the header as “Authorization: Bearer”?
+
+[07:25] Markus Klein: I pasted it. It says “X-API-Key” but I might’ve… oh I see, it’s “X-Redwood-Key” in this snippet.
+
+[07:33] Alex Martinez: That’s a docs bug or a snippet bug. Our public docs use “Authorization: Bearer” for some endpoints and “X-API-Key” for others.
+
+[07:41] Ethan Park: The gateway accepts both, but the snippet should be consistent.
+
+[07:45] Ben Carter: This is exactly why we’re doing this. Action item to fix the snippet in console and docs.
+
+[07:51] Chloe Martin: I’ll take it. The console snippet template is in the onboarding component.
+
+[07:56] Markus Klein: Once I correct it, it works. I get a streaming response.
+
+[08:01] Ben Carter: Great. Now, edge cases. Let’s do “existing org” link path.
+
+[08:06] Chloe Martin: Switching to “Link existing org.” It lists orgs I have access to.
+
+[08:12] Elliot Price: If you have many orgs, do we have search? Some enterprise folks have like 20.
+
+[08:17] Chloe Martin: No search yet. It’s a dropdown.
+
+[08:20] Ben Carter: Probably okay for now.
+
+[08:22] Chloe Martin: Okay, selecting an existing org. Click “Link.”
+
+[08:26] Chloe Martin: Here’s an error: “E_ORG_ALREADY_LINKED.” It’s literally the raw code.
+
+[08:33] Alex Martinez: Oof. That’s not customer-friendly.
+
+[08:36] Chloe Martin: Yeah, we need to map codes to messages.
+
+[08:39] Ethan Park: That’s from the entitlement service. It means that org already has a different subscription linked.
+
+[08:44] Cole Summers: Or the same subscription was already linked, and we’re idempotent but returning that code.
+
+[08:49] Ben Carter: What should the user do? If it’s already linked, we should say “You’re all set,” and then route them to create key / usage.
+
+[08:56] Chloe Martin: Agreed. Right now it’s blocking.
+
+[08:59] Dev Patel: Support perspective: this is a top ticket. People try again and think it failed.
+
+[09:04] Chris Osei: Action item: code mapping, E_ORG_ALREADY_LINKED should be success path.
+
+[09:08] Chloe Martin: Yep.
+
+[09:10] Nadia Rahman: And track that event. It’s a “repeat attempt” indicator.
+
+[09:13] Ben Carter: Let’s talk multi-subscription. If a company buys Hosted via marketplace and later buys Dedicated via marketplace. How do we represent that?
+
+[09:22] Cole Summers: Billing catalog supports multiple entitlements per org. But the UX doesn’t. It assumes one subscription.
+
+[09:28] Ethan Park: There’s a ticket for multi-subscription edge cases. We’re not fully done.
+
+[09:32] Markus Klein: We’ll hit this in enterprise. They’ll start with Hosted usage and then procurement will want Dedicated with a commit.
+
+[09:39] Kira Thompson: Docs need to say “contact sales/support for upgrades” for now, unless we truly support it self-serve.
+
+[09:44] Ben Carter: Right. We should not pretend self-serve upgrade works if it doesn’t.
+
+[09:49] Chloe Martin: Okay, switching to GCP provider. Here, the input is “Entitlement ID.” Same general flow.
+
+[09:57] Elliot Price: Do we have separate docs pages per cloud? The UI changes slightly.
+
+[10:01] Alex Martinez: I think we should. Otherwise it’s too confusing.
+
+[10:05] Ben Carter: On listing pages, they’ll want cloud-specific instructions anyway.
+
+[10:09] Chloe Martin: For GCP, when entitlement is found, the response returns the “billing account id” and the “plan.” But I’m not showing it right now.
+
+[10:17] Cole Summers: Please don’t show the billing account id in UI; it’s not needed and might freak people out.
+
+[10:22] Chloe Martin: Got it.
+
+[10:24] Ben Carter: Cole, can you confirm we’re aligned on the marketplace SKU naming and internal meters? We had that mismatch last week.
+
+[10:30] Cole Summers: Mostly aligned. The Hosted dimension is tokens. Embeddings is separate. Rerank is separate. The mismatch was around a legacy “requests” dimension. We’ve removed it. But docs should say “billing is token-based,” not “request-based.”
+
+[10:43] Elliot Price: Yep, we’ll update.
+
+[10:45] Ben Carter: Another user story: procurement buys via marketplace, engineer gets notified, goes to console, but they don’t know they need to start at /onboarding/marketplace. How do they discover it?
+
+[10:56] Chloe Martin: We added a banner on the normal onboarding page: “Purchased via marketplace? Start here.” But it’s only visible if you have no API key.
+
+[11:06] Markus Klein: If they already have keys, they might not see it. But they still need to link subscription for billing.
+
+[11:11] Ethan Park: That’s tricky. You can have keys and still be unlinked.
+
+[11:14] Dev Patel: Then we need a console settings page: “Marketplace subscriptions” with link/unlink status.
+
+[11:20] Chloe Martin: Not built yet.
+
+[11:22] Ben Carter: For this launch, at minimum, docs should mention “If you already have an org, go to Settings → Billing → Marketplace” (if it exists) or give a direct URL.
+
+[11:33] Chloe Martin: We can create a hidden route. But we need to decide.
+
+[11:36] Chris Osei: Noting as open product gap. We can decide in go/no-go.
+
+[11:41] Alex Martinez: Another docs gap: “Who can create API keys?” We should clarify roles and recommend creating a service account key.
+
+[11:48] Marcus Lin: And we should mention key rotation best practices, without over-promising. Like “rotate regularly,” “store in secrets manager.”
+
+[11:55] Elliot Price: We can link to the general API key management doc.
+
+[12:00] Ben Carter: Cool. Let’s jump to troubleshooting. What happens if entitlement verification returns “subscription not active?”
+
+[12:07] Ethan Park: E_SUBSCRIPTION_NOT_ACTIVE. That usually means the marketplace purchase is not accepted, or it’s cancelled.
+
+[12:13] Chloe Martin: Right now we show “Not active.” No guidance.
+
+[12:17] Dev Patel: Guidance should be “Check marketplace portal status,” “confirm you used the right account,” and “if you’re using a private offer, confirm it’s accepted.”
+
+[12:28] Ben Carter: And include private offer activation timing. That’s another common question.
+
+[12:34] Markus Klein: I’ve seen customers ask “We accepted the private offer, why are limits still the old tier?” That’s basically entitlement sync delay or wrong subscription link.
+
+[12:43] Nadia Rahman: If we track entitlement changes, we can detect that mismatch and alert.
+
+[12:48] Cole Summers: The meter mapping should update immediately once entitlements update, but the console might cache.
+
+[12:54] Chloe Martin: Console caches org billing status for like 60 seconds. Not huge.
+
+[12:59] Ben Carter: Okay. Let’s do a quick docs review: Elliot/Alex, what pages exist right now, and what’s missing?
+
+[13:07] Elliot Price: We have a draft “AWS Marketplace onboarding” page and “GCP Marketplace onboarding” page. What’s missing is: (1) where to find the subscription identifiers, (2) existing org linking steps, (3) a troubleshooting section with these exact errors, and (4) clarifying billing dimensions: tokens vs embeddings.
+
+[13:27] Alex Martinez: Also, we should have a simple diagram: Marketplace → Redwood entitlement service → Redwood org provisioning → API key → first call. People like a picture.
+
+[13:36] Kira Thompson: And for Dedicated/Private SKUs, we need a “What happens after purchase?” page. Because it’s not immediate.
+
+[13:43] Ben Carter: Right. That’s procurement-led, they expect an onboarding motion.
+
+[13:48] Markus Klein: For Dedicated, it’s “we confirm region, GPU type, throughput, then we provision capacity.” That can be days.
+
+[13:55] Chloe Martin: The console shouldn’t imply immediate usage for Dedicated/Private. We might need a different post-purchase screen.
+
+[14:03] Ethan Park: That’s also gating; Dedicated requires internal provisioning.
+
+[14:07] Ben Carter: Okay. We’ll log that as out-of-scope for Hosted launch but needs a clear message.
+
+[14:13] Chris Osei: Noted.
+
+[14:15] (crosstalk)
+
+[14:16] Ben Carter: Let’s do a “happy path” recap as if we’re writing the listing “How it works” section. Step 1 subscribe, step 2 open Redwood console marketplace onboarding, step 3 verify entitlement, step 4 create or link org, step 5 create key, step 6 run example.
+
+[14:32] Alex Martinez: We also need to mention “entitlement can take a few minutes.” That’s a step.
+
+[14:37] Dev Patel: And “if over 30 minutes, contact support with these IDs.” We should define what IDs: subscription id, org id, timestamp.
+
+[14:45] Chloe Martin: We can show a “Copy diagnostics” button on the error state. That would save support time.
+
+[14:51] Ben Carter: That’s a great idea, but might be too much before launch.
+
+[14:55] Chris Osei: Could be a stretch, but let’s capture it.
+
+[14:58] Nadia Rahman: Even without “copy diagnostics,” we should log correlation ids and tell user “include correlation id.”
+
+[15:05] Ethan Park: We already generate request id in the API response. But the UI needs to display it.
+
+[15:10] Chloe Martin: Currently it doesn’t.
+
+[15:12] Ben Carter: Alright. Another gap: security docs. We should link the marketplace security overview from onboarding.
+
+[15:19] Elliot Price: Where do we want that link? In docs and in the listing. But in the console too, maybe under “Need security info?”
+
+[15:27] Marcus Lin: As long as the wording is approved. Don’t say “HIPAA compliant” or anything.
+
+[15:31] Ben Carter: We’ll stick to “SOC 2 report available under NDA” type language.
+
+[15:36] Alex Martinez: The docs page should also include “shared responsibility” quick bullets. Marketplace reviewers expect it.
+
+[15:43] Ben Carter: Great. Switching gears: instrumentation. Nadia, what funnel events do we have and what’s missing?
+
+[15:51] Nadia Rahman: We have: marketplace_onboarding_viewed, entitlement_verify_clicked, entitlement_verify_success/failure, org_create_started, org_link_started, org_link_success/failure, api_key_created, first_request_doc_clicked (if they click docs). What’s missing is: refresh retries count, time-to-entitlement in backend vs UI, and a “gave up” signal. We can approximate “gave up” by no further events within 30 minutes.
+
+[16:19] Ben Carter: Perfect. That ties to our success metrics.
+
+[16:23] Cole Summers: Also ensure billing dimension mapping is logged at org link time; it helps debugging mismatches.
+
+[16:30] Ethan Park: Careful with PII, but dimension names are fine.
+
+[16:34] Chloe Martin: One more UX thing: on the “verify entitlement” step, we should allow sign-in later. Right now it forces you to sign in before even checking entitlement.
+
+[16:44] Markus Klein: Customers might want to verify without creating an account first.
+
+[16:48] Ben Carter: But if we verify without sign-in, what do we do next? We still need an org.
+
+[16:53] Alex Martinez: We can verify and then say “Sign in to continue.” That’s less friction.
+
+[16:59] Ethan Park: As long as we’re not exposing too much entitlement info without auth.
+
+[17:04] Chloe Martin: We can show just “Verified” without details.
+
+[17:08] Ben Carter: Okay, capture as maybe nice-to-have.
+
+[17:12] Chris Osei: Noted.
+
+[17:14] (brief pause)
+
+[17:16] Ben Carter: Let’s do a quick run-through of the listing FAQ questions we keep hearing: “How long until I can use it?”, “How does billing work?”, “Can I use my existing org?”, “What if I have multiple subscriptions?”, “Who do I contact for support?”, “Where are security docs?”
+
+[17:33] Dev Patel: On support: marketplace customers should still use support portal, but we should also mention “for procurement issues contact your cloud provider.” People get confused.
+
+[17:42] Ben Carter: Right. And we should include the cloud provider’s refund policy is not controlled by us.
+
+[17:47] Cole Summers: Also credits/trials: we probably can’t do free credits through marketplace easily. Need to be careful.
+
+[17:54] Ben Carter: Yeah, no mention of free credits in marketplace listing unless confirmed.
+
+[17:59] Elliot Price: Docs can say “For trials, contact sales.”
+
+[18:03] Markus Klein: That’s fine.
+
+[18:05] Chloe Martin: Quick check: On the API key page, we don’t explain rate limits or quotas for marketplace SKU. Should we?
+
+[18:12] Ben Carter: We should at least link to “Usage limits.” Customers will ask “why am I throttled.”
+
+[18:18] Alex Martinez: We can add a callout “Your quota is set by your plan. View in Settings.”
+
+[18:23] Chloe Martin: Okay.
+
+[18:25] Ben Carter: Alright, we’re at about 20 minutes. Let’s go through action items and confirm owners.
+
+[18:31] Chris Osei: I’ve got: Chloe updating entitlement delay messaging + mapping raw error codes to friendly messages, Alex/Elliot adding docs for identifiers + org linking + troubleshooting, Cole confirming final billing dimensions + sharing mapping table, Nadia verifying telemetry for retries and building dashboard proposal, Markus providing marketplace-first quickstart snippet.
+
+[18:55] Ben Carter: Great. Any other gaps we didn’t capture?
+
+[18:59] Kira Thompson: Dedicated/Private divergence needs a doc page. Even if simple.
+
+[19:04] Elliot Price: Yep, I’ll coordinate with Kira on that. But we should confirm scope.
+
+[19:09] Ben Carter: Put it as a follow-up. We can do a minimal “After purchase” page for each SKU.
+
+[19:14] Ethan Park: Engineering-wise, the biggest risk is entitlement sync reliability. But we’re working on retries and idempotency.
+
+[19:22] Nadia Rahman: If the sync job fails, we need alerting thresholds. Otherwise, customers are stuck.
+
+[19:27] Ben Carter: That’s part of platform work. Ethan, can you sync with Priya/PagerDuty on that?
+
+[19:32] Ethan Park: Yep.
+
+[19:33] Ben Carter: Cool. Let’s wrap with go/no-go criteria: (1) no raw error codes in UI, (2) docs pages published with identifiers + troubleshooting, (3) snippet headers consistent, (4) telemetry confirms we can measure time-to-first-token, and (5) entitlement delay messaging is accurate.
+
+[19:53] Chris Osei: I’ll post notes in the project channel.
+
+[19:55] Ben Carter: Thanks all. Ending recording.
+
+(Recording ends; meeting continued briefly off-record)

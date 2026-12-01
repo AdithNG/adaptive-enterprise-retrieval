@@ -16,6 +16,32 @@ build/hash verification, and five actual pinned-model NLI sanity cases passed.
 Synthetic NLI sanity cases are not benchmark accuracy. No held-out Qwen run,
 human correctness judgments, or final answer-quality performance is claimed.
 
+## John-Final benchmark (replaces final300 for the final report)
+
+John-Final uses the whole question bank: all 500 EnterpriseRAG-Bench questions
+minus 10 `high_level` questions with no gold documents, 490 in total, split
+dev 310 / val 90 / test 90. It keeps the rules above. Seen questions are dev
+only: the old 100-question subset and final300 dev, all already run and
+inspected. final300 val and test keep their split, so final300 results remain
+comparable as a subset. The 90 remaining questions fill val and test in
+connected gold-document groups. No gold document crosses splits. Every split
+retrieves from one shared corpus of 921 documents (all selected gold documents
+plus the old subset's hard negatives).
+
+```text
+python -m adaptive_retrieval.john_final_benchmark --archive data/all_documents.zip
+python -m adaptive_retrieval.john_final_benchmark --verify
+python src/runner.py chunk --corpus data/processed/John-Final/corpus.jsonl --out data/processed/John-Final/chunks.jsonl
+python src/runner.py embed --chunks data/processed/John-Final/chunks.jsonl --out data/processed/John-Final/qwen_index.jsonl
+```
+
+Compare the generated `manifest.json` with `benchmarks/John-Final/manifest.json`.
+Every command below works on John-Final by adding
+`--benchmark data/processed/John-Final`, using
+`--index data/processed/John-Final/qwen_index.jsonl` and new output
+directories such as `data/outputs/John-Final-val`. Settle settings on dev and
+check them once on val. Run test once, last. Cache seeds come from dev only.
+
 ## 1. Reproduce the benchmark
 
 Use the project virtual environment. Install evaluation dependencies with

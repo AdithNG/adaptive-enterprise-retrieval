@@ -1,0 +1,127 @@
+Audit log ingestion: buffering + retry/backpressure semantics + failure-mode tests
+
+## Context
+Audit events are becoming a hard requirement for enterprise (Hosted/Dedicated) and especially Private deployments. As we instrument more sensitive actions, we are seeing that the ingestion path is the limiting factor for reliability: transient sink outages, regional partitions, and backpressure can cause drops, long delays, or (worse) services blocking in unpredictable ways.
+
+This ticket hardens the audit event ingestion pipeline with:
+- bounded buffering (in-memory + durable where appropriate)
+- explicit retry policy with jitter/backoff and retry classification
+- clear backpressure behavior (what happens when buffers fill)
+- failure-mode / chaos-style tests so we can prove behavior and avoid regressions
+
+## Current behavior (summary of observed issues)
+- Producers often do best-effort HTTP fire-and-forget to the ingestion API. On timeout/5xx we sometimes drop events without a consistent metric.
+- Some producers retry aggressively (tight loops) causing thundering herd during outages; others never retry.
+- During sink degradation (Kafka/stream backlog, exporter slowdown), ingestion API returns 429/503 but producer behavior is inconsistent.
+- Private: installer/upgrade tooling sometimes runs in constrained environments; losing events during upgrades is common because there is no durable buffer.
+
+## Goals / non-goals
+### Goals
+1) Define and implement the ingestion reliability contract for sensitive-action audit events (practical at-least-once) with bounded buffers.
+2) Ensure services behave predictably when the audit sink is down/slow:
+   - do not melt down core services
+   - do not silently drop sensitive events
+   - expose clear metrics so SRE can detect and respond
+3) Provide failure-mode tests that simulate:
+   - ingestion API down
+   - sink backlog / slow downstream
+   - network partitions / packet loss
+   - producer restarts with buffered events
+
+### Non-goals
+- Building a customer-facing audit log UI
+- Changing event schema/taxonomy (covered by ENG-4821/4822); we only add transport semantics + tests
+
+## Proposed design (implementation direction)
+### Producer-side library (preferred default)
+- Add an async audit publisher in the shared audit library:
+  - bounded in-memory queue (configurable, default sized by service QPS)
+  - background worker(s) to publish batches
+  - exponential backoff with jitter on retryable failures
+  - classify retryable vs non-retryable (e.g., 400/validation error is non-retryable; 408/429/5xx retryable)
+  - emit metrics: enqueue_rate, dequeue_rate, retry_count, drop_count, queue_depth, publish_latency
+
+### Durable buffering (where required)
+- For “must-audit” sensitive actions (RBAC changes, credential lifecycle, routing/policy changes, export config, retention/residency changes):
+  - persist event to a local WAL (write-ahead log) before acknowledging the admin action where feasible.
+  - publish from WAL asynchronously; on restart, replay.
+- Hosted/Dedicated services: WAL on local disk (or ephemeral + backed by node disk), size-limited with rotation.
+- Private installer/upgrade tooling: spool to a local file buffer (e.g., JSONL with checksums) and flush when ingestion is reachable.
+
+### Backpressure behavior (explicit)
+- When in-memory queue is full:
+  - default: drop non-sensitive (or non-must-audit) events with a clear metric and log at WARN with rate limiting.
+  - must-audit events: attempt WAL write; if WAL cannot be written (disk full / permissions / corruption), fail the admin action with 503 and a deterministic error code (so customers know this is “audit pipeline not healthy”).
+- When WAL is full (size cap reached):
+  - treat as must-audit failure for must-audit events (return 503 for the admin action)
+  - for non-must-audit: drop with metric
+
+### Delivery semantics and duplicates
+- We assume at-least-once delivery is acceptable; duplicates must be expected.
+- Require event_id presence (ENG-4830) so downstream and SIEM guidance can dedupe.
+- Retries must not regenerate event_id.
+
+### Ingestion API behavior (server-side)
+- Return explicit status codes:
+  - 202 accepted for async ingestion
+  - 429 when throttling/backpressure (include Retry-After)
+  - 503 when sink unavailable
+- Add server-side buffering where appropriate (short-lived queue) to avoid rejecting brief spikes.
+
+## Acceptance criteria
+- When the downstream sink is unavailable for 30 minutes, producers with must-audit actions:
+  - do not lose events (WAL replay after restart)
+  - do not exceed configured disk cap; if cap reached, must-audit admin actions fail with 503 + documented error code
+- When downstream is slow (p95 publish latency > 5s), producer queue depth increases but:
+  - service CPU/mem remains within +10% of baseline
+  - no request handler thread starvation / deadlocks
+- Metrics and dashboards show:
+  - drop_count = 0 for must-audit event types
+  - end-to-end delivery latency p99 < 5 minutes under normal conditions
+- Failure-mode tests run in CI (or nightly) and validate:
+  - retry behavior conforms to backoff spec
+  - WAL replay works after forced restart
+  - backpressure returns expected status codes and does not produce unbounded memory growth
+
+## Test plan (failure modes)
+- Unit tests (library):
+  - retry classification, jitter/backoff, queue overflow behavior
+  - WAL append + replay + corruption handling
+- Integration tests (local env):
+  - run a fake ingestion server that returns sequences: 503 -> 202, 429 with Retry-After, timeouts
+  - verify published count == enqueued count for must-audit types
+- Chaos / staging:
+  - temporarily block egress from a canary service to ingestion endpoint
+  - inject sink latency/backlog (rate limit consumer)
+  - verify alerts + runbook steps are actionable
+
+## Rollout / migration
+- Phase 1: ship producer library changes behind feature flag (audit.publisher.v2)
+- Phase 2: enable for Control Plane + Console backend (highest customer impact)
+- Phase 3: enable for API Gateway admin endpoints + Private installer
+- Phase 4: enforce must-audit semantics for the sensitive action list (ties to coverage gating)
+
+## Open questions
+1) Which exact event types are “must-audit” (fail admin action if cannot persist)? Proposed set aligns with PM-938 list; confirm with Naomi/Olga.
+2) WAL location/permissions in Kubernetes (Hosted/Dedicated) and disk sizing defaults.
+3) Private installer identity: if operator identity is missing, do we still treat events as must-audit? (Proposed: yes; actor.type=system/operator_unknown but must log action.)
+
+## Owners / reviewers
+- Owner (SRE): Sean Gallagher
+- Security Eng reviewer: Kevin Osei
+- Platform reviewer: Ethan Park
+- GRC consult: Olga Petrov
+
+## References
+- ADR: Audit Event Delivery Guarantees (Confluence)
+- Related tickets: ENG-4835 (alerts), ENG-4830 (correlation IDs), ENG-4827 (exporter normalization)
+- Customer signals: SUP-18510 (duplicate events on retries), SUP-18421 (Private missing events)
+
+2026-02-03 (Sean Gallagher): Drafted producer retry/backoff spec + queue/WAL semantics. Shared in #eng-sre for feedback; consensus: must-audit should fail closed once WAL cap hit, but only for admin/sensitive actions.
+2026-02-10 (Kevin Osei): Confirmed Security preference: at-least-once with documented dedupe guidance; no requirement for exactly-once. Need explicit error code for “audit unavailable” so Support can triage quickly.
+2026-02-14 (Rafael Mendes): Added staging game-day outline to validate sink outage behavior; propose running after dashboards/alerts are live (ENG-4835).
+2026-02-21 (Ethan Park): Control Plane can persist to node disk for WAL; request: keep library defaults conservative to avoid disk churn on high-volume endpoints.
+2026-02-24 (Sean Gallagher): Implementation started in shared audit publisher: bounded queue + retry classification + metrics. WAL implementation in progress; targeting canary in control-plane first.
+Naomi Feldman (2026-02-05): Please document customer-facing behavior for: (a) what happens when audit logging is misconfigured in Private, (b) whether admin actions can fail due to audit sink issues. We need aligned wording for security reviews.
+Logan Wright (2026-02-12): For coverage dashboards: please emit a metric when must-audit action fails due to audit pipeline (distinct from generic 5xx) so we can separate product outages from audit enforcement.
+Aisha Bello (2026-02-19): Once metrics names are finalized, loop me in so we can wire alert thresholds without redoing dashboards.

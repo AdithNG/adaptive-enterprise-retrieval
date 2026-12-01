@@ -1,0 +1,19 @@
+PicoPrompt Labs
+
+Inbound SMB lead from community tweet + self-serve signup. Founder (Jae Park) signed up, started with free tier and flipped to paid card after 2 days of traffic spikes. Primary ask: reduce per-month token spend — choppy notes below.
+
+- Business: micro-SaaS for developer-facing in-editor help (VSCode extension) + small hosted web console. 12 engineers, heavy read/write of chat completions and embedding lookups for code search.
+- Current setup: calling model via hosted API (trial), single GPT-like model, no caching, naive prompts. Token cost increasing fast after user growth (2k DAU -> 10k queries/day).
+- Targets: 100-200ms median latency for chat completions (acceptable), 50ms-100ms for embedding retrieval pipeline, cost-sensitive: want 30-50% reduction in monthly model spend.
+- Requirements: public cloud only, no VPC yet, wants SOC2 evidence and audit logs for future procurement. No on-prem.
+- Technical asks from founder: 
+  * "How do we batch without hurting perceived latency?"
+  * "Can prefix caching reduce cost for our most common prompts?"
+  * "Do you offer token usage auditing or prompt-compression guidance? We want a one-page plan."
+- POC idea discussed: 7-day token audit of current traffic + sample config showing batching windows (e.g., 20-50ms batching for background tasks; immediate passthrough for interactive flows) + prefix/KV caching on repeated instruction prompts. Provide suggested prompt compression (system->instruction condensation) and sample savings estimate.
+- AE notes: self-serve signup -> upgraded to paid card on 2026-03-02; trial volume peaked 2026-03-03. Founder receptive to short POC. Prefers async comms (email + Fireflies recap).
+- Pricing negotiations: likely start month-to-month, convert to committed Dedicated only if traffic > 2M tokens/day (unlikely in 12 months).
+- Quote from Jae: "We need a practical plan — show us how to cut our $/user in half without wrecking latency."
+- Internal action items: assign POC template from SMB-hosted playbook, run quick eval with Redwood Optimize heuristics, collect 5 example high-volume prompts from their log (request sent).
+
+Notes feel shorthand; follow-ups: schedule 30m technical deep-dive (SE + founder) after audit completes.

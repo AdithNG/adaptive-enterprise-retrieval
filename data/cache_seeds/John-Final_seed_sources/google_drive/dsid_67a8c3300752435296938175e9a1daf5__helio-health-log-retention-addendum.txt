@@ -1,0 +1,28 @@
+Helio Health  Inference Log Retention Addendum (Executed)
+
+Helio Health, Inc.
+Addendum to Master Services Agreement  Inference Request Log Retention
+
+Effective Date: 2025-06-05
+Parties: Redwood Inference, Inc. (Provider) and Helio Health, Inc. (Customer)
+
+1. Definitions
+Inference Request Logs means logs that may include prompt and completion text (payload) and associated request metadata (timestamps, model id, token counts, latency, status code).
+
+2. Retention Term (Exception)
+Notwithstanding any default retention settings, Provider agrees to the following for Customers Hosted API usage in the EU region (eu-west):
+
+- Payload (prompt + completion) retention: Seven (7) days
+- Metadata-only retention: Ninety (90) days
+
+3. Deletion
+Provider will delete payload logs on a rolling basis such that payload logs older than seven (7) days are no longer available in Providers log storage systems for Customer.
+
+4. No other changes
+All other terms of the Agreement remain in effect.
+
+Signatures
+Redwood Inference, Inc.: /s/ Kimberly Park
+Helio Health, Inc.: /s/ Dana Lowell
+
+(Attachment stub: helio-health-log-retention-addendum-executed.pdf)

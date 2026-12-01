@@ -1,0 +1,44 @@
+Customer disputes status page accuracy during us-east degradation (status showed Operational while streaming requests failed)
+
+Customer (Lattice Financial) reports that during the 2025-11-07 us-east degradation they experienced elevated errors and streaming disconnects, but our public status page showed "Operational" for the relevant timeframe. Customer is requesting (a) confirmation that Redwood recognizes the outage and (b) clarification on why the status page did not reflect the impact.
+
+Issue summary:
+- Customer observed: intermittent 5xx/stream resets on streaming chat completions in us-east; elevated end-user error rates.
+- Redwood status page observed by customer: "All Systems Operational" (no component marked degraded/outage until after their peak impact window).
+- Customer concern: status page is too coarse (global/hosted API only) and/or incorrectly classified impact (streaming vs non-streaming, per-region impact not reflected).
+
+Impact (customer-reported):
+- Duration: ~20–30 minutes (approx 16:05–16:35 UTC per customer); residual retries for another ~10 minutes.
+- Symptoms: SSE stream dropped mid-response; some requests returned 502/504; retries succeeded.
+- Affected endpoints: /v1/chat/completions (stream=true).
+
+What we need to do:
+1) Validate the timeframe and whether our internal incident timeline matches customer evidence.
+2) Provide a customer-facing explanation for the status page mismatch without disclosing sensitive capacity/customer-specific details.
+3) Capture action items feeding into the status page transparency upgrades project (component taxonomy + signal mapping + comms process).
+
+Customer-provided artifacts (summarized):
+- Request IDs: LF-7b2c1e, LF-7b2c33, LF-7b2c8a (sample)
+- Error codes: 502/504; stream disconnect without final event.
+- Region: us-east only (customer also has low-volume eu-west traffic not impacted).
+
+Internal notes:
+- Internal incident opened: INC-2025-1107-USE1-STREAMING (SRE).
+- Public status page components at time were too coarse (Hosted API global), and our automated classifier did not mark the correct component/region promptly.
+- Known gap tracked by SRE: inability to represent "Streaming (us-east)" separately from "Hosted API"; led to delayed and ambiguous external comms.
+
+Requested outcome for closure:
+- Provide written acknowledgement + corrected timeline to customer.
+- Share our planned improvements: new component granularity (product surface + region), standard comms templates, and faster time-to-first-update goals.
+- Confirm whether any post-incident summary will be published and when.
+2025-11-07 16:52 UTC - Dev Patel (Support): Ticket opened from Lattice Financial escalation. Customer says their app error rate spiked, but status page showed Operational. Assigning Rachel Kim (Ent CS) and looping SRE on-call for evidence + timeline. Related internal incident per #incidents: INC-2025-1107-USE1-STREAMING.
+2025-11-07 17:06 UTC - Rachel Kim (Enterprise CS): Acknowledged to customer and requested exact timestamps + request IDs. Customer asks specifically: "If Redwood had an outage, why was it not on the status page?"
+2025-11-07 17:22 UTC - Rafael Mendes (SRE): Confirmed we had a us-east streaming degradation. Primary symptom: increased streaming disconnects and elevated gateway 5xx for a subset of traffic. Incident declared internally at ~16:09 UTC; mitigated by 16:34 UTC; monitoring through 16:50 UTC. Status page update was delayed due to component ambiguity (only "Hosted API" global component) and incomplete signal mapping for streaming-specific metrics by region.
+2025-11-07 17:28 UTC - Allison Grant (Observability): Sharing internal dashboard link for verification (internal): "Status Component Health > us-east > streaming" panel (new panels added recently; not yet wired into status automation). Metrics show disconnect spike coincident with incident timeline. We can export a screenshot if needed, but avoid including internal URLs in customer email.
+2025-11-07 17:44 UTC - Dev Patel (Support): Drafted customer response with (1) acknowledgement of impact, (2) internal timeline, (3) explanation that status page component granularity did not allow us to reflect streaming-only + region-only issues accurately, and (4) commitment to improvements. Requested SRE review to ensure we don’t over-promise SLA language.
+2025-11-07 18:10 UTC - Sean Gallagher (SRE sponsor): Approved phrasing. Key points to include: we’re improving component granularity (streaming/embeddings/reranking per major region), standardizing incident comms templates, and adding automated checks to reduce time-to-first-update. Do not include root-cause specifics that reference customer-specific capacity or vendors; keep it to a root-cause class (e.g., "regional dependency / infrastructure issue") until postmortem is finalized.
+2025-11-08 09:15 UTC - Rachel Kim (Enterprise CS): Sent customer response. Included timeline and stated we’ll publish a short post-incident summary once reviewed for confidentiality. Customer replied asking if they can rely on per-region status going forward; we responded that this is in progress and we’ll notify once live.
+2025-11-10 14:03 UTC - Christine Wong (Status transparency implementer): Logging this ticket as a concrete example for status page transparency upgrades. It demonstrates the need for: Hosted API vs Streaming separation; per-region visibility; and clear guidance on when to mark "Degraded Performance" vs "Partial Outage" for latency/disconnect-heavy events.
+2025-11-11 10:40 UTC - Dev Patel (Support): Customer confirmed acceptance of explanation and requested we share the post-incident summary link when available. No further action required from customer side.
+2025-11-12 16:25 UTC - Rachel Kim (Enterprise CS): Closing the loop: customer satisfied; keeping follow-ups tracked under status page transparency upgrades workstream (component taxonomy + mapping + templates).
+Resolved customer dispute by providing verified internal incident timeline and acknowledging a status page mismatch due to overly coarse components and incomplete streaming/region signal mapping. Customer accepted explanation. Follow-ups captured for the status page transparency upgrades initiative: implement per-capability/per-region components (including Streaming us-east), improve signal-to-component mapping to prevent misclassification, and standardize incident update templates + approval flow for faster time-to-first-update.

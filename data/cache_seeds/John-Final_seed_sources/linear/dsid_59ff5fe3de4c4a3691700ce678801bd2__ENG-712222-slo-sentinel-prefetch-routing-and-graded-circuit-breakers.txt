@@ -1,0 +1,52 @@
+SLO Sentinel: Prefetch Routing and Graded Circuit Breakers for Multi-Region Requests
+
+Problem: We see recurring SLO drift during regional capacity pressure and cold-KV-cache misses. Current geo-steering only reroutes after failures or gross latency spikes; this causes user-facing p99 regressions and noisy fallback loops. Goal: introduce an SLO-driven controller (SLO Sentinel) that (1) predicts imminent latency risk, (2) prefetches/warms KV cache and minimal model state in candidate regions, and (3) enforces graded circuit breakers and capacity-aware steering to avoid cascading failures while preserving high-priority traffic.
+
+Design summary:
+- SLO Sentinel: a central controller that ingests region-level telemetry (p50/p95/p99, CPU/GPU utilization, queue depth, capacity tokens) and computes a risk score per region using an EWMA trend + short-term derivative.
+- Prefetch routing: when a region's risk score exceeds a warmup threshold, the controller triggers targeted prefetch ops to warm KV caches and small model kernels in the target region (prefetch budget controlled per-customer and globally). Prefetch uses an async lightweight path and applies only to routes with high recent locality.
+- Graded circuit breakers (three bands):
+  * Green (OK): normal steering by latency-weighted preference.
+  * Yellow (degraded): soft-shed non-critical routes (batch jobs, non-PLG traffic) and divert new requests to nearby healthy regions; keep existing sessions sticky for a grace window.
+  * Red (severe): open circuit for non-essential traffic; enforce strict geo-pin relax + route to fallback model variant (quantized/smaller) for critical sessions.
+- Capacity-aware steering: instead of naive ejection, each request consumes a token from per-region capacity escrow. The routing decision is token-aware: prefer regions with headroom. A background allocator replenishes tokens based on autoscaler signals and a hysteresis window.
+
+Key thresholds and SLOs (proposed):
+- Interactive SLO: p95 < 120ms, p99 < 400ms global for hosted tier.
+- Yellow trigger: region p99 > 350ms for 30s OR 70% GPU queue depth sustained for 60s.
+- Red trigger: region p99 > 700ms for 15s OR >90% capacity tokens consumed.
+- Prefetch budget: limit to 5% of traffic-equivalent warmups per region per minute; configurable per-customer.
+
+Telemetry and metrics to add:
+- region_risk_score (EWMA + derivative), prefetch_count, prefetch_success_rate, circuit_level{green,yellow,red}, capacity_tokens_total/consumed, headroom_estimate, route_latency_{p50,p95,p99} by route/model/region.
+
+Rollout plan:
+1) Implement controller and minimal hooks in runtime (prefetch API + token escrow) behind feature flag.
+2) Internal canary: enable for infra test tenant in us-west-2 only (1% of prod traffic). Monitor SLOs, prefetch cost, and false positive warmups for 1 week.
+3) Gradually expand to non-critical customers globally (10% traffic), then to all hosted API with opt-out.
+4) For Dedicated customers, expose circuit-level controls and prefetch budgets as config in Console.
+
+Trade-offs and risks:
+- Prefetching reduces p99 but increases bandwidth and GPU cycles; cost must be guarded with budgets and per-customer limits.
+- Over-eager prefetching could amplify thrash; we mitigate with derivative-based risk scoring and cooldowns.
+- Token escrow adds complexity to routing; failure modes include token desync — plan includes reconciliation and fail-open paths.
+
+Open implementation tasks:
+- Add prefetch endpoints to runtime and a lightweight prewarm DAG (ENG tasks).
+- Implement SLO Sentinel controller and scoring library.
+- Telemetry: Grafana panels and alerts for circuit transitions and prefetch anomalies.
+- Console UI: expose per-customer prefetch budget and circuit-level overrides.
+
+Acceptance criteria:
+- No regression on baseline SLOs in control regions.
+- p99 improvement >=15% in simulated partial-capacity events in canary.
+- Prefetch cost < 10% incremental infra cost in canary.
+- Clear dashboards and alerts; on-call runbook updated.
+2026-02-16 - Asha: Initial proposal posted; requested feedback from runtime and observability. Noted need for token escrow design (@Miguel) and prefetch API contract.
+2026-02-20 - Miguel: Prototype of risk score function complete. Using EWMA(60s) + slope multiplier. Observability hooks added to the tracer. Shared synthetic test harness for partial capacity tests.
+2026-02-28 - Priya (Product): Reviewed thresholds. Suggested lowering yellow trigger from 400ms->350ms for earlier soft-shed. Also asked for explicit controls per-tier (hosted vs dedicated).
+2026-03-03 - Infra (review): Raised concern about prefetch causing inter-region egress spikes. Action: implement egress budget guard and metric to track cross-region warmup bytes.
+2026-03-07 - Miguel: Created PR #5128 for controller skeleton and runtime prefetch API. CI tests failing on token reconciliation edgecase; assigned to eng-sre to investigate.
+2026-03-09 - QA: End-to-end test plan added (load profiles simulating 30% capacity loss), test harness passed for green->yellow transition. Next: run long-tail tests for 48h.
+2026-03-10 - Asha: Merged design doc into Confluence and routing spec updated. Plan to enable internal canary next week under feature flag.
+2026-03-10 - Blocker: quota for cross-region warmups at cloud provider reached; infra ticket raised (ENG-304211).

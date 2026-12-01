@@ -1,0 +1,27 @@
+Log retention exception  QuantaGov (extended retention for audit)
+
+Issue summary:
+QuantaGov (Private VPC deployment) requests longer retention for inference request logs for audit purposes.
+
+Requested retention:
+- Payload: 180 days
+- Metadata: 365 days
+
+Notes:
+This is a Private deployment. Customer uses Redwood-managed telemetry exporter into their VPC-managed log store, but Redwood is still responsible for the default TTL config in the exporter.
+
+Acceptance criteria:
+1) Exporter config updated to 180d payload and 365d metadata for QuantaGov only.
+2) Security approval documented.
+3) Customer acceptance recorded (security questionnaire / email).
+
+References:
+- Policy: confluence://security-and-compliance/data-residency-and-retention/inference-request-log-retention-policy
+- Exception register: confluence://security-and-compliance/risk-and-exceptions/inference-log-retention-exception-register
+
+Avery Johnson (2025-10-17): Customer requires 6 months for payload and 12 months for metadata. They claim federal audit requirement. Need Security review + confirm we can meet access-control constraints.
+Priya Natarajan (2025-10-20): From a policy standpoint, longer retention is allowed if access controls and audit logging are enabled. Please ensure: (a) RBAC group is limited, (b) access is logged, (c) encryption at rest in customer VPC is configured.
+Avery Johnson (2025-10-22): Approved. Payload=180d, metadata=365d for QuantaGov only. Evidence: completed security questionnaire response sent by Olga (see email thread in her mailbox).
+Ethan Park (2025-10-28): Updated `telemetry-exporter` Helm values for quantagov to set `payload_ttl_days=180` and `metadata_ttl_days=365`. Rolled out in us-east.
+Ethan Park (2025-11-03): Validation: config applied and retention policies visible in exporter status endpoint. Customer confirmed.
+Hannah Schmitt (2025-11-05): Added to exception register. Closing.

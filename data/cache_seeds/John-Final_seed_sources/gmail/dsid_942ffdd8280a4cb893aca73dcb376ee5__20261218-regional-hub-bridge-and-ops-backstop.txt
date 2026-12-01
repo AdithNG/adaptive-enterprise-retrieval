@@ -1,0 +1,116 @@
+Regional hub bridge + ops backstop for AtlasBridge console/API onboarding
+
+From: Ellie Grant <ellie@atlasbridge.com>
+To: Connor O'Brien <connor_obrien@redwood.com>
+Date: Tue, 15 Dec 2026 14:22:00 +0000
+Subject: Quick: EU hub onboarding — multi-team invite
+
+Hi Connor,
+
+Thanks for the demo earlier. We want to get a focused onboarding for our EU platform and ops teams next week — a console walkthrough + API enablement, with a short hands-on lab for our SREs. Our team spans London, Berlin, and Amsterdam, so timezone-friendly windows are ideal.
+
+Preferred days: Dec 21 or Dec 22. Prefer mornings CET (09:30–12:30 CET). Expected attendees: 10–12 (mix of product, SRE, and security).
+
+Two asks up front: can we split into a 60‑minute console overview + 90‑minute API lab (split into two contiguous blocks), and can you provide a short prework doc so we can provision service accounts and sandbox keys?
+
+Appreciate a quick slot proposal — our PM (platform@atlasbridge.com) is looped.
+
+Best,
+Ellie
+Ellie Grant
+Head of Integrations, AtlasBridge
+
+--
+Attachment: attendee_list.csv (stub)
+
+From: Connor O'Brien <connor_obrien@redwood.com>
+To: Ellie Grant <ellie@atlasbridge.com>
+Cc: Camila Reyes <camila_reyes@redwood.com>, Ben Carter <ben_carter@redwood.com>
+Date: Tue, 15 Dec 2026 17:08:00 +0000
+Subject: Re: Quick: EU hub onboarding — multi-team invite
+
+Hi Ellie — great to hear you want to move quickly. We can absolutely run the split format you described. Proposed windows (all CET):
+
+Option A — Tue Dec 21
+• 09:30–10:30 CET: Console overview (with Q&A)
+• 10:45–12:15 CET: API enablement + hands-on lab
+
+Option B — Wed Dec 22 (same blocks)
+
+Operational notes:
+• We recommend one RW engineer as primary facilitator and one as ops backup for the lab.
+• Prework: short checklist for service account + sandbox creds — I can send that now.
+• We'll provide a quick runbook and a calendar invite with separate dial-ins for the hands-on portion.
+
+Are you ok with Option A? If you confirm today I’ll loop in Camila for the console deep-dive and Ben to own the lab.
+
+Connor O'Brien
+Senior Solutions Engineer | Redwood Inference
+Mobile: +1 555‑0198
+
+--
+Attachment: proposed_slots.txt (stub)
+
+From: Connor O'Brien <connor_obrien@redwood.com>
+To: Camila Reyes <camila_reyes@redwood.com>, Ben Carter <ben_carter@redwood.com>, Monica Patel <monica_patel@redwood.com>
+Date: Wed, 16 Dec 2026 08:03:00 +0000
+Subject: Internal: AtlasBridge EU session coverage — need backstops
+
+Team — quick coordination for AtlasBridge (customer picked Dec 21). Ellie asked for a split 60/90 session in the morning CET (09:30–12:15 CET). Can you cover the following?
+
+Camila — console walkthrough lead (09:30–10:30 CET). Focus areas: RBAC, private deployment options, and per-route cost breakdown in Console.
+Ben — API lab lead (10:45–12:15 CET). We'll run their engineers through token flows, sandbox keys, KV cache behavior, and a short batching exercise.
+Monica — ops backup and chat escalation owner (standby during the lab; help with sandbox provisioning if needed).
+
+Attachments: redwood_onboard_runbook_v1.pdf (runbook), console-checklist.xlsx (prework checklist). Please review the runbook and confirm you can take the blocks. I'll send invites once you confirm.
+
+Thanks — Connor
+
+> On Tue, 15 Dec 2026 at 17:08 Connor O'Brien <connor_obrien@redwood.com> wrote:
+> > Are you ok with Option A? If you confirm today I'll loop in Camila for the console deep-dive and Ben to own the lab.
+
+From: Ellie Grant <ellie@atlasbridge.com>
+To: Connor O'Brien <connor_obrien@redwood.com>
+Cc: Platform Team <platform@atlasbridge.com>
+Date: Thu, 17 Dec 2026 09:41:00 +0000
+Subject: Re: Quick: EU hub onboarding — multi-team invite
+
+Connor — thanks, Option A (Dec 21) works for us.
+
+A couple of clarifications before you send invites:
+• Can the lab include a short section on error budgets and graceful degradation (we'd like an ops angle)?
+• Prework: we'll need the sandbox provisioning instructions and a list of required IAM/KMS permissions so our security team can pre-approve.
+• Any chance of recording the console walkthrough? We have teammates who can't join that morning.
+
+If you can send the prework and runbook by EOD we'll get service accounts provisioned.
+
+Ellie
+
+--
+Attachment: platform_team_roster.xlsx (stub)
+
+From: Connor O'Brien <connor_obrien@redwood.com>
+To: Ellie Grant <ellie@atlasbridge.com>
+Cc: Camila Reyes <camila_reyes@redwood.com>, Ben Carter <ben_carter@redwood.com>, Monica Patel <monica_patel@redwood.com>
+Date: Fri, 18 Dec 2026 17:03:00 +0000
+Subject: Re: Quick: EU hub onboarding — multi-team invite
+
+All set — confirmed Dec 21, 09:30–12:15 CET. Calendar invites sent to attendee list and platform@atlasbridge.com (see attachment: calendar-invite-atlasbridge.ics).
+
+Deliverables included here (Drive links and attachments):
+• redwood_onboard_runbook_v1.pdf — step-by-step agenda and troubleshooting playbook
+• console-checklist.xlsx — prework for service accounts + permissions (IAM/KMS row highlighted)
+• sandbox provisioning script (link in Drive)
+
+Notes for the session:
+• Camila will lead the console walkthrough and record that block. Recording link will be shared after the meeting.
+• Ben will own the lab exercises; Monica is the ops backstop.
+• Please ask the AtlasBridge SREs to run the prework by EOD Dec 20 — we will perform a quick access check at 09:00 CET on Dec 21.
+
+If anything changes, reply-all and we'll triage. Looking forward to it.
+
+Connor O'Brien
+Senior Solutions Engineer | Redwood Inference
+
+--
+Attachments: redwood_onboard_runbook_v1.pdf, console-checklist.xlsx, calendar-invite-atlasbridge.ics

@@ -1,0 +1,25 @@
+Log retention exception  Helio Health (7-day payload retention)
+
+Issue summary:
+Helio Health (Enterprise Hosted API, EU) requests shorter retention for request payload logs.
+
+Requested retention:
+- Payload (prompt/completion): 7 days (vs default 30 days)
+- Metadata: keep default 90 days
+
+Rationale:
+Customer DPA addendum requires minimizing storage of personal data in prompts.
+
+Acceptance criteria:
+1) Payload log TTL for Helio Health set to 7 days in eu-west.
+2) No change to other customers.
+3) Customer confirmation captured (contract addendum or email).
+
+References:
+- Policy: confluence://security-and-compliance/data-residency-and-retention/inference-request-log-retention-policy
+
+Olga Petrov (2025-05-28): Legal wants a clear exception approval. Customer asked for 0 days initially but agreed to 7 days if we can guarantee deletion.
+Hannah Schmitt (2025-06-03): Approved for Helio Health in eu-west. Payload retention = 7 days. Metadata retention remains 90 days. Please ensure deletion SLA communicated.
+Connor O'Brien (2025-06-04): Applied retention override in log pipeline config: `customer_id=helio-health` payload_index_ttl=7d. Validated index policy.
+Olga Petrov (2025-06-06): Contract addendum executed and stored in Drive (shared_drives/go-to-market/contracts/helio-health-log-retention-addendum). Update the exception register.
+Connor O'Brien (2025-06-07): Register updated; closing.

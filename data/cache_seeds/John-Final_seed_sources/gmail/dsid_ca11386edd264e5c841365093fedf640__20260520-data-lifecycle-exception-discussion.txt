@@ -1,0 +1,129 @@
+Data handling & retention — post-call follow-up
+
+From: Aditya Rao <aditya.rao@redwood.com>
+To: Bethany Park <bethany.park@clearsighthealth.com>
+Cc: Laura Bennett <laura.bennett@redwood.com>
+Date: Wed, 20 May 2026 14:12:00 -0700
+Subject: Post-call recap & next steps — data handling questions
+
+Hi Bethany — thanks again for taking time today. Quick recap from our call and the items we said we'd follow up on:
+
+- ClearSight requirement: minimal retention of PII and PHI in any hosted logging/analytics (you mentioned: prefer no storage at all; audit evidence required).
+- Questions for us: can Redwood support a true 0-retention mode for token logs and request traces, or do we need to offer a short retention window?
+- Next steps I promised: summarize options (hosted pseudonymization / private deployment) and send SOC2/attestations.
+
+Action items for us: I will loop in our solutions lead (Laura) and sales lead (Vivek) to outline concrete options and a proposal. Could you confirm the scope of data you consider "PHI" for this integration (examples help)? Also confirm whether procurement will want a signed MOA or simply SOW-level commitments for the pilot.
+
+Attachments: CSH-security-reqs.pdf (your upload from today) — I attached for reference.
+
+Best,
+Aditya Rao
+Account Executive, Redwood Inference
+aditya.rao@redwood.com
+(415) 555-0142
+From: Bethany Park <bethany.park@clearsighthealth.com>
+To: Aditya Rao <aditya.rao@redwood.com>
+Date: Thu, 21 May 2026 09:08:00 -0700
+Subject: Re: Post-call recap & next steps — data handling questions
+
+Thanks Aditya — great notes and thanks for moving quickly. A few clarifications from our side:
+
+- ClearSight handles sensitive patient billing data. Anything that could be tied back to a patient (name, DOB, MRN, invoice numbers, or full addresses) is considered PHI for this engagement.
+- Our preference is to avoid retention of request/response text in any analytics or logs — effectively 0 retention for tokenized logs. We understand there are implementation nuances; if 0-retention is impossible we would consider a very short window (<=7 days) with firm deletion and attestations.
+- We need to see Redwood's most recent SOC 2 report and a description of keys/where logs are stored. Procurement will require a short MOA for the pilot; legal expects to review any retention carveouts.
+
+I'll have procurement loop in after you send options.
+
+Bethany Park
+Head of Security & Compliance, ClearSight Health
+bethany.park@clearsighthealth.com
+
+Attachment: ClearSight security requirements (attached on our side)
+From: Aditya Rao <aditya.rao@redwood.com>
+To: Vivek Kulkarni <vivek.kulkarni@redwood.com>, Laura Bennett <laura.bennett@redwood.com>, Marissa Cole <marissa.cole@redwood.com>
+Date: Fri, 22 May 2026 08:47:00 -0700
+Subject: Fwd: ClearSight security requirements — need options & legal wording
+
+Folks — forwarding ClearSight's ask (see thread below). Key asks: 0-retention for token logs if possible, otherwise <=7 days with attestations; SOC2 and encryption details; MOA for pilot.
+
+Laura: can you outline technical options we can offer (hosted toggles, Dedicated, Private deployment tradeoffs)?
+Vivek/Marissa: I'd like a short commercial approach (pilot terms + any required credits).
+
+I'm attaching the customer's security doc they shared for context.
+
+Thanks —
+Aditya
+
+Attachment: CSH-security-reqs.pdf
+From: Laura Bennett <laura.bennett@redwood.com>
+To: Aditya Rao <aditya.rao@redwood.com>, Vivek Kulkarni <vivek.kulkarni@redwood.com>
+Cc: Marissa Cole <marissa.cole@redwood.com>
+Date: Sat, 23 May 2026 11:15:00 -0700
+Subject: Re: Fwd: ClearSight security requirements — need options & legal wording
+
+Aditya / team — technical summary and options we can propose to ClearSight:
+
+Option A — Hosted, strict short-retention
+- Configure request/response logging to "no-persist" mode for this account: that prevents writing full transcript logs to long-term analytics stores.
+- We still maintain ephemeral KV cache for active sessions (needed for decoding and reduced token cost). That cache is in-memory and rotated; not written to disk by default.
+- Provide 7-day retention window for token-level debug traces + automated deletion job. We can produce deletion attestations and an audit log of deletion events.
+- Encryption at rest (AES-256) + customer can opt out of platform analytics.
+- Pros: fastest time-to-value; cons: we cannot guarantee absolute 0-retention for transient operational traces in hosted mode.
+
+Option B — Redwood Dedicated / Private deployment
+- Dedicated pools with customer-managed KMS and configuration to disable all logging pipelines — supports effectively 0 retention for request/response artifacts.
+- Requires procurement lead time (2–6 weeks) and network setup; better for regulated PHI workloads.
+- We can include stronger SLAs and on-prem audit capabilities.
+
+Recommended commercial packaging for pilot:
+- 90-day pilot on Hosted with 7-day short-retention + deletion attestations while customer evaluates Dedicated. If they need 0 retention we move to Private deployment.
+- Deliverables: SOC 2 report, data handling playbook, deletion attestations.
+
+Attachments I will share for the customer: redwood-soc2-report-2025.pdf (attestation), and a short tech note on "no-persist" toggles.
+
+Laura Bennett
+Solutions Engineer, Redwood Inference
+laura.bennett@redwood.com
+
+
+From: Vivek Kulkarni <vivek.kulkarni@redwood.com>
+To: Bethany Park <bethany.park@clearsighthealth.com>
+Cc: Aditya Rao <aditya.rao@redwood.com>, Laura Bennett <laura.bennett@redwood.com>, Marissa Cole <marissa.cole@redwood.com>
+Date: Mon, 25 May 2026 09:22:00 -0700
+Subject: Proposal: 90-day pilot — short-retention option (7 days)
+
+Hi Bethany — following up with a concrete pilot offer based on our internal review and Laura's options. High level:
+
+- Pilot length: 90 days.
+- Mode: Hosted with "no-persist" logging for your tenant + token-level debug traces retained for 7 days then deleted.
+- Controls: encryption at rest, ability to opt out of platform analytics, deletion attestations delivered upon request.
+- If ClearSight requires an absolute zero retention for production, we will migrate you to Redwood Private (dedicated) with customer-managed KMS as the next step.
+- Commercials: pilot credits to cover initial usage; we'll share a short MOA for signatures.
+
+I've attached an initial draft (7-day-offer-v1.docx) and requested legal to prepare MOA language that captures the retention exception for the pilot. If that looks reasonable we'll get procurement looped in and sign the MOA.
+
+Thanks — Vivek
+Vivek Kulkarni
+Head of Sales, Redwood Inference
+vivek.kulkarni@redwood.com
+
+Attachment: 7-day-offer-v1.docx
+From: Bethany Park <bethany.park@clearsighthealth.com>
+To: Vivek Kulkarni <vivek.kulkarni@redwood.com>
+Cc: Aditya Rao <aditya.rao@redwood.com>, Laura Bennett <laura.bennett@redwood.com>, Marissa Cole <marissa.cole@redwood.com>
+Date: Tue, 26 May 2026 10:03:00 -0700
+Subject: Re: Proposal: 90-day pilot — short-retention option (7 days)
+
+Vivek / team — thanks, this aligns with how procurement/legal want to proceed. A few notes before we sign:
+
+- ClearSight accepts a 90-day pilot with a 7-day retention window for token-level traces provided Redwood delivers deletion attestations after each deletion cycle and disables platform analytics for our tenant.
+- For any PHI-containing uploads we will require immediate deletion on demand (and not included in analytics pipelines).
+- Please share the SOC 2 report and MOA; procurement will review and route for signature.
+
+We'll counter-sign the MOA with the conditions above. I'm attaching a signed cover note from our side for the pilot (signed-moa-clearsight.pdf).
+
+Regards,
+Bethany Park
+Head of Security & Compliance, ClearSight Health
+
+Attachment: signed-moa-clearsight.pdf

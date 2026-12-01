@@ -1,0 +1,9 @@
+eng-security
+
+Aisha Rahman: Need quick approval: Northstar Bank (Dedicated) wants *no prompt/completion logging* + metadata only for 30d. Blocking go-live. Any issues?
+
+Priya Natarajan: Approved. Set payload retention to 0 (dont persist prompts/completions). Metadata retention 30d is fine. Please record in INT ticket + exception register. :thumbsup:
+
+Alex Martinez: Cool. Ill implement via log pipeline drop + TTL override. Will post verification.
+
+Hannah Schmitt: +1. Make sure customer acceptance is captured (email) and link it in INT-1842.

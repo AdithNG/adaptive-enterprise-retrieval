@@ -1,0 +1,32 @@
+Pillarhaven Insightworks
+
+Run 2-week Hosted API POC with parity test suite; prepare Dedicated pricing proposal and capacity options; schedule security QA kickoff.
+Context: Pillarhaven is a mid-market B2B SaaS (product analytics + in-app help). Currently on OpenAI for chat & embeddings; runs ~120k monthly tokens (prod), expect growth to 700k within 12 months. Primary driver: lower inference unit costs + predictable latency for in-app assistant and automated summarization. Secondary driver: regulatory requirement for stronger audit trails and ability to isolate data in a VPC when migrating to Dedicated.
+
+Key quotes / call highlights:
+- "We need output parity for top-5 prompts before we flip traffic; customers notice tone changes." (Head of Product)
+- "Pricing predictability matters more than absolute lowest cost — committed capacity + burst are attractive." (VP Eng)
+
+Technical / evaluation details (POC scope):
+- Workloads: multi-turn chat (support assistant), long-doc summarization (1k-10k tokens), embeddings for semantic search and reranking.
+- Latency targets: 95th percentile < 250ms for <512 token chat responses in Dedicated; Hosted POC target < 300ms at test QPS.
+- Throughput: baseline 50 qps peak for chat, 200 qps for bulk embedding jobs (batching acceptable).
+- Migration needs: OpenAI-compat API behavior (messages schema, streaming semantics, stop sequences), token counting parity, and identical temperature/penalty mapping.
+- Parity testing: run 2k representative prompts through Redwood hosted API with compat layer; compare semantic similarity (embeddings), ROUGE/BLEU and human review for summarization; target regressions <3% on critical prompts.
+2026-01-12: Inbound lead from product blog; initial qualification by AE Ethan Brooks.
+2026-01-20: Hosted API demo (chat+embeddings) - AE + SE (Priya). Fireflies ff_20260120_9b3f.
+2026-02-05: Security call - infra asks about KMS, VPC peering, retention; provided SOC2 evidence.
+2026-02-12: Pricing sync - asked for committed throughput tiers and burst allowances; discussed committed-discount model.
+2026-02-20: POC kickoff approved - 2-week hosted POC, dataset = 5k historical support chats + 1k long-docs for summarization.
+2026-02-26: Parity test run 1 - embeddings parity OK, summarization shows style/regression differences on ~8% samples.
+2026-02-28: Internal Redwood follow-up: propose mapping rules for prompt compatibility + regression mitigation plan.
+openai_compat_layer
+prompt_parity_suite
+evals_integration
+latency_95p<250ms
+throughput_200qps
+kv_cache_support
+Interested in committed Dedicated tier with monthly commit. Key negotiation items: commit size that covers peak QPS + 20% burst, overage pricing, migration credit for Hosted POC months, and transition timeline (30-60 days). Asked for blended ARR estimate and TCO comparison vs current vendor.
+Phase 1: Hosted POC using OpenAI-compat shim + prompt parity tests. Phase 2: Pilot on Dedicated (small reserved pool) with VPC peering and KMS. Phase 3: Cutover using blue/green traffic split and regression monitor; fall back to original provider for 14 days if regressions exceed threshold.
+Medium. Biggest risks: subtle prompt-output drift on summarization and code-like responses; SSO/SAML timing for enterprise SSO; contract terms for data residency. Mitigations: run human-in-the-loop comparisons during POC, tune quantization/profile recommendations from Redwood Optimize, schedule SAML integration early.
+1) Upload canonical prompt set & 2k sample chats to POC sandbox (engineering to provide). 2) SE to deliver parity-run plan + baseline metrics by 2026-03-04. 3) Redwood to send Dedicated term sheet and committed tier options by 2026-03-10. 4) Schedule security QA with Pillarhaven infra week of 2026-03-08.

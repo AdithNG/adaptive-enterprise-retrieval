@@ -1,0 +1,119 @@
+CartPilot trial — POC scope & quick sync
+
+From: Sam Roth <sam.roth@cartpilot.com>
+To: Ben Carter <ben_carter@redwood.com>
+Date: 2027-07-29T09:12:00-07:00
+Subject: CartPilot trial — quick intro & scope?
+
+Hi Ben,
+
+I signed up for the Redwood trial this morning (CartPilot Inc.). We're evaluating a POC to replace a slow internal pipeline for cart summarization + product-level personalized recommendations. High-level details:
+
+- Primary goal: reduce latency on cart insights and serve personalized recommendations at add-to-cart time.
+- Expected volume for POC: ~50k requests/day, average payload ~80 tokens, expected peak bursts up to ~120 req/s.
+- Timeline: aiming to start a 4–6 week POC next month; production decision after POC.
+
+Would love a short walkthrough to confirm fit and get a sense of integration paths (API vs batch vs on-prem). If possible, can we do a 30-minute sync this week or early next week?
+
+Thanks —
+Sam
+Sam Roth | Head of ML Engineering
+CartPilot Inc.
+sam.roth@cartpilot.com
+(415) 555-0182
+
+From: Ben Carter <ben_carter@redwood.com>
+To: Sam Roth <sam.roth@cartpilot.com>
+Cc: Monica Patel <monica_patel@redwood.com>
+Date: 2027-07-29T11:05:00-07:00
+Subject: Re: CartPilot trial — quick intro & scope?
+
+Hi Sam — thanks for signing up and for the clear context. Quick questions so we can make the sync productive:
+
+1) When you say 120 req/s peak, is that sustained for minutes or short spikes (seconds)?
+2) What's the average and 95th percentile token length for prompts and responses?
+3) Do you anticipate needing embeddings/reranking alongside generation?
+4) Any data residency or PII constraints we should flag to our security team?
+
+We're happy to do a 30-minute walkthrough. I'm available:
+- Wed 7/31 10:00–10:30 PT
+- Thu 8/01 08:00–08:30 PT
+- Thu 8/01 14:00–14:30 PT
+
+If none of those work, here's a quick Calendly slot picker: https://calendly.com/ben-carter/30min
+
+I've CC'd Monica (solutions engineer) so she can pull a short pilot checklist and a one-pager (attached) that helps scope infra needs. See attached: pilot_requirements.pdf (stub).
+
+Looking forward —
+Ben
+Ben Carter | Senior SDR, Redwood Inference
+ben_carter@redwood.com
+
+Attachments: pilot_requirements.pdf
+
+From: Sam Roth <sam.roth@cartpilot.com>
+To: Ben Carter <ben_carter@redwood.com>
+Cc: Asha Verma <asha@cartpilot.com>
+Date: 2027-07-29T14:20:00-07:00
+Subject: Re: CartPilot trial — quick intro & scope?
+
+Ben — answers below inline. Thanks for the quick reply.
+
+> 1) When you say 120 req/s peak, is that sustained for minutes or short spikes (seconds)?
+
+Mostly short spikes around marketing drops — typically 30–90s bursts, but we've seen a minute or two sustained at worst.
+
+> 2) What's the average and 95th percentile token length for prompts and responses?
+
+Average combined tokens ~80; 95th ~220.
+
+> 3) Do you anticipate needing embeddings/reranking alongside generation?
+
+Yes — we'll likely use embeddings for semantic matching followed by a lightweight generation step for personalization.
+
+> 4) Any data residency or PII constraints we should flag to our security team?
+
+We do handle some hashed customer IDs and email hashes. No raw PII in payloads, but we'll need SOC2-level assurances and a data retention policy.
+
+Timeline: We're targeting a POC start the week of 8/14, so a sync this week would help us lock resources. Can we do Wed 7/31 10:00 PT (your first option)? Asha (cc'd) will join on the infra side.
+
+I've attached a quick traffic snapshot for context.
+
+Best,
+Sam
+
+Attachments: traffic_snapshot.csv
+
+From: Ben Carter <ben_carter@redwood.com>
+To: Sam Roth <sam.roth@cartpilot.com>
+Cc: Monica Patel <monica_patel@redwood.com>, Asha Verma <asha@cartpilot.com>
+Date: 2027-07-29T15:00:00-07:00
+Subject: Re: CartPilot trial — POC scope & quick sync
+
+Great — Wed 7/31 10:00 PT works. I'll send a calendar invite (attached) and Monica will bring a short tech checklist and an outline of typical latency/cost tradeoffs for the workload you described. Agenda (30 min):
+
+- 5m intros and high-level goals
+- 10m traffic & integration details (Asha + Monica)
+- 10m pilot scope and success metrics
+- 5m next steps (trial credentials, pilot plan link)
+
+Prep: if you can drop any sample payloads or links to API logs into this shared doc beforehand, Monica can pre-run a quick token/latency read. Link: https://drive.redwood.com/CartPilot-pilot-plan
+
+Invite attached: invite-20270731-1000.ics
+HubSpot deal: https://hubspot.com/deal/CP-9921
+
+See you Wed —
+Ben
+
+Attachments: invite-20270731-1000.ics
+
+From: Sam Roth <sam.roth@cartpilot.com>
+To: Ben Carter <ben_carter@redwood.com>
+Cc: Asha Verma <asha@cartpilot.com>, Monica Patel <monica_patel@redwood.com>
+Date: 2027-07-29T15:12:00-07:00
+Subject: Re: CartPilot trial — POC scope & quick sync
+
+Perfect — confirmed for Wed 7/31 10:00 PT. I'll upload a couple of sample payloads to the shared doc by EOD tomorrow. If anything changes I'll ping here.
+
+Thanks,
+Sam

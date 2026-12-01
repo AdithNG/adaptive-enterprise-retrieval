@@ -1,0 +1,46 @@
+Re: Northstar Bank  confirmation on inference log retention
+
+From: Aisha Rahman <aisha@redwoodinference.com>
+To: Jordan Ellis <jellis@northstarbank.example>
+Cc: Maya Chen <mchen@northstarbank.example>
+Date: Wed, Feb 12, 2025 at 9:14 AM
+Subject: Re: Northstar Bank  confirmation on inference log retention
+
+Jordan  confirming what we can support for Dedicated in us-east:
+
+- Prompts/completions (payload): not persisted (0 days retention)
+- Request metadata (no payload text): 30 days retention
+
+Well keep aggregated metrics (no request identifiers) for longer-term operational reporting.
+
+If this matches your requirement, reply confirmed and well proceed with the config change and document the exception.
+
+ Aisha
+
+---
+From: Jordan Ellis <jellis@northstarbank.example>
+To: Aisha Rahman <aisha@redwoodinference.com>
+Date: Wed, Feb 12, 2025 at 10:01 AM
+Subject: Re: Northstar Bank  confirmation on inference log retention
+
+Confirmed. Thanks for being explicit about payload vs metadata.
+
+Jordan
+
+---
+From: Priya Natarajan <priya@redwoodinference.com>
+To: Aisha Rahman <aisha@redwoodinference.com>
+Date: Wed, Feb 12, 2025 at 10:18 AM
+Subject: Re: Northstar Bank  confirmation on inference log retention
+
+Please ensure this is reflected in the exception register and the INT ticket links this thread for evidence.
+
+Priya
+
+---
+From: Aisha Rahman <aisha@redwoodinference.com>
+To: Priya Natarajan <priya@redwoodinference.com>
+Date: Wed, Feb 12, 2025 at 2:02 PM
+Subject: Re: Northstar Bank  confirmation on inference log retention
+
+Will do. Linked to INT-1842 and updating the register today.
