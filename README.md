@@ -38,8 +38,9 @@ Models use about 3.5 GB of disk. Normal inference reads cached model files; it
 does not download or call a hosted inference API.
 
 **LameR expansion** (`--retriever adaptive` or `hybrid_lamer`) needs an expansion
-model. The standard backend, used in the midterm, is Llama 3.2 3B (Q4_K_M) in
-Ollama. No account or access token is needed: Ollama downloads the weights from
+model. Answer commands (`ask`, `rag`, `rag-eval`) default to gated expansion with the
+local Qwen generator. Use `--retriever hybrid` for a single retrieval pass, or
+`--expander ollama` for the midterm's Llama 3.2 3B (Q4_K_M) backend. No account or access token is needed: Ollama downloads the weights from
 its own registry, unlike Meta's gated Hugging Face repository. Use is governed by
 the Llama 3.2 Community License.
 
@@ -55,9 +56,10 @@ pinned in `expansion.py`, because changed weights would change the results. Each
 run records the Ollama version, model digest, quantization, sampling options,
 embedding device and machine (chip and memory) in `summary.json`.
 
-Pass `--expander mlx` to reuse the local Qwen generator instead. That avoids
-Ollama but changes the expansion model, so its numbers are not comparable with
-the midterm table.
+Retrieval-only commands default to plain hybrid. To try gated Qwen in retrieval-only
+evaluation, use `evaluate --retriever adaptive --expander mlx`. In the separate
+`final_experiment` runner, `--retriever adaptive` selects gated Qwen when freezing
+and running a protocol. Its `--mode` flag independently controls the NLI retry.
 
 ## Retrieval modes
 
@@ -68,9 +70,9 @@ form the ablation ladder for the final report:
 | --- | --- | --- |
 | `cosine` | Dense-only exact cosine search, same FAISS worker as hybrid (baseline) | |
 | `bm25` | Keyword-only BM25S | |
-| `hybrid` (default) | RRF fusion (k = 60) of dense and BM25S, 50 candidates each | H1 |
+| `hybrid` (search default) | RRF fusion (k = 60) of dense and BM25S, 50 candidates each | H1 |
 | `hybrid_lamer` | Hybrid with LameR expansion on every question | H2 baseline |
-| `adaptive` | Hybrid; expand only when dense and BM25S disagree on the top document | H2 |
+| `adaptive` (answer default) | Hybrid; expand only when dense and BM25S disagree on the top document | H2 |
 
 When `adaptive` expands, the top five BM25S passages are given to the expansion
 model, which writes two short possible answers. The question plus each answer
@@ -173,7 +175,7 @@ accuracy. It records no pipeline time or tokens.
 
 ```bash
 python src/runner.py rag --top-k 5                      # persistent session
-python src/runner.py rag --retriever adaptive           # with the gate
+python src/runner.py rag --retriever hybrid             # single-pass hybrid
 python src/runner.py ask "how to reset the password on gmail" --show-sources
 python src/runner.py ask "how to reset the password on gmail" --json
 ```
@@ -216,7 +218,7 @@ can cite a real but irrelevant sentence. Semantic checking (NLI) is planned work
 | --- | --- | --- |
 | Embedding | `Qwen/Qwen3-Embedding-0.6B`, 1024 dimensions | Sentence Transformers / PyTorch MPS |
 | Answer generation | `mlx-community/Qwen3-4B-Instruct-2507-4bit` | MLX on Apple Silicon |
-| Query expansion | `llama3.2:3b` (or the generator with `--expander mlx`) | Ollama / MLX |
+| Query expansion | Qwen for answer commands, or `llama3.2:3b` with `--expander ollama` | Ollama / MLX |
 | Search | BM25S + FAISS exact with reciprocal rank fusion | Local CPU worker |
 
 `data/processed/qwen_index.jsonl` stores vectors with text and source metadata,
