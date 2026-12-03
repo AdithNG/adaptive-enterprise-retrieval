@@ -49,13 +49,20 @@ class FakePipeline:
 
 class FinalWorkflowTests(unittest.TestCase):
     def test_adaptive_retry_is_bounded_and_cost_includes_both_attempts(self):
-        pipeline = FakePipeline([answer("Everyone rotates keys."), answer()])
+        first = answer("Everyone rotates keys.")
+        first["metrics"].update(expansion_calls=2, expansion_input_tokens=80, expansion_output_tokens=20,
+                                total_llm_tokens=115)
+        second = answer()
+        second["metrics"]["total_llm_tokens"] = 15
+        pipeline = FakePipeline([first, second])
         result = ask_policy(pipeline, FakeJudge(), "Who rotates keys?", mode="adaptive")
         self.assertEqual(pipeline.depths, [5, 10])
         self.assertEqual(result["route"], "second_pass")
         self.assertEqual(result["metrics"]["prompt_tokens"], 20)
         self.assertEqual(result["metrics"]["retrieval_rounds"], 2)
         self.assertEqual(result["metrics"]["generation_calls"], 2)
+        self.assertEqual(result["metrics"]["expansion_calls"], 2)
+        self.assertEqual(result["metrics"]["total_llm_tokens"], 130)
 
     def test_fixed_uses_same_gate_but_does_not_retry(self):
         pipeline = FakePipeline([answer("Everyone rotates keys.")])
@@ -185,6 +192,11 @@ class BenchmarkTests(unittest.TestCase):
                 with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                     experiment_main(args)
             self.assertFalse((root / "experiment" / "fixed.jsonl").exists())
+            gated = root / "gated"
+            experiment_main([*args, "--out", str(gated), "--retriever", "adaptive", "--freeze"])
+            settings = json.loads((gated / "protocol.json").read_text())["settings"]
+            self.assertEqual((settings["retriever"], settings["expander"]), ("adaptive", "mlx"))
+            self.assertIn("expansion", settings["implementation_sha256"])
 
 
 if __name__ == "__main__":

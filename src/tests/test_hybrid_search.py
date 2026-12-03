@@ -34,9 +34,17 @@ class HybridSearchTests(unittest.TestCase):
         return SearchSession(index, Path(directory) / "missing.jsonl", embedder=FakeEmbedder())
 
     def test_default_cli_and_explicit_baseline(self):
-        for command in (["search", "apple"], ["interactive"], ["chat"], ["evaluate"]):
+        for command in (["search", "apple"], ["interactive"], ["chat"], ["evaluate"], ["cache-eval"]):
             self.assertEqual(create_parser().parse_args(command).retriever, "hybrid")
             self.assertEqual(create_parser().parse_args(command + ["--retriever", "cosine"]).retriever, "cosine")
+
+    def test_answer_commands_default_to_gated_qwen(self):
+        parser = create_parser()
+        for command in (["ask", "apple"], ["rag"], ["rag-eval"]):
+            args = parser.parse_args(command)
+            self.assertEqual((args.retriever, args.expander), ("adaptive", "mlx"))
+            self.assertEqual(parser.parse_args(command + ["--retriever", "hybrid"]).retriever, "hybrid")
+            self.assertEqual(parser.parse_args(command + ["--expander", "ollama"]).expander, "ollama")
 
     def test_cosine_preserves_original_results(self):
         with TemporaryDirectory() as directory:

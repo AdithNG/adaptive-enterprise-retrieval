@@ -162,6 +162,8 @@ def create_parser() -> argparse.ArgumentParser:
             help="LameR backend for hybrid_lamer/adaptive (ollama matches the midterm runs)",
         )
         command.add_argument("--expansion-model", default=DEFAULT_OLLAMA_MODEL)
+    for name in ("ask", "rag", "rag-eval"):
+        commands.choices[name].set_defaults(retriever="adaptive", expander="mlx")
     return parser
 
 

@@ -10,6 +10,7 @@ from time import perf_counter
 
 from .answer_evaluation import read_records
 from .final_benchmark import canonical_hash, verify_benchmark
+from .expansion import MlxExpander
 from .generation import QwenGenerator
 from .hybrid_search import OptimizedSearchSession
 from .interactive import SearchSession
@@ -62,7 +63,9 @@ def ask_policy(pipeline, judge, question, *, mode, top_k=5, retry_top_k=10):
     result["route"] = ("refusal" if result["status"] == "refusal" else
                        "second_pass" if len(attempts) == 2 else "single_pass")
     for key in ("prompt_tokens", "output_tokens", "generation_calls", "retrieval_rounds",
-                "retrieval_ms", "generation_ms", "prompt_ms", "validation_ms"):
+                "retrieval_ms", "generation_ms", "prompt_ms", "validation_ms",
+                "expansion_calls", "expansion_ms", "expansion_input_tokens",
+                "expansion_output_tokens", "total_llm_tokens"):
         result["metrics"][key] = sum(attempt["trace"]["metrics"].get(key, 0) for attempt in attempts)
     result["metrics"]["nli_ms"] = sum(attempt["nli_ms"] for attempt in attempts)
     result["metrics"]["total_ms"] = (perf_counter() - started) * 1000
@@ -91,7 +94,7 @@ def main(argv=None):
     parser.add_argument("--freeze", action="store_true", help="Freeze settings without running models")
     parser.add_argument("--split", choices=("dev", "val", "test"), default="val")
     parser.add_argument("--mode", choices=("fixed", "adaptive"), default="fixed")
-    parser.add_argument("--retriever", choices=("cosine", "hybrid"), default="hybrid")
+    parser.add_argument("--retriever", choices=("cosine", "hybrid", "adaptive"), default="hybrid")
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--retry-top-k", type=int, default=10)
     parser.add_argument("--threshold", type=float, default=.8)
@@ -124,6 +127,9 @@ def main(argv=None):
                                               for name in ("final_experiment", "nli", "pipeline", "generation", "embedding", "interactive", "hybrid_search", "vector_index")},
                     "generation_revisions": MODEL_REVISIONS, "nli_revision": NLI_REVISION,
                     "policy": "nli-gated fixed vs one bounded wider-context retry v1"}
+        if args.retriever == "adaptive":
+            settings["expander"] = "mlx"
+            settings["implementation_sha256"]["expansion"] = file_sha256(Path(__file__).with_name("expansion.py"))
         if args.freeze:
             args.out.mkdir(parents=True, exist_ok=False)
             with protocol_path.open("x", encoding="utf-8", newline="\n") as stream:
@@ -147,8 +153,10 @@ def main(argv=None):
         judge.load()
         settings["protocol_sha256"] = file_sha256(protocol_path)
         corpus = args.benchmark / "corpus.jsonl"
-        with OptimizedSearchSession(SearchSession(args.index, corpus), retriever=args.retriever) as session:
-            pipeline = RagPipeline(session, QwenGenerator())
+        generator = QwenGenerator()
+        expander = MlxExpander(generator) if args.retriever == "adaptive" else None
+        with OptimizedSearchSession(SearchSession(args.index, corpus), args.retriever, expander=expander) as session:
+            pipeline = RagPipeline(session, generator)
             collect(pipeline, judge, questions, destination, mode=args.mode, protocol=settings)
     except (ValueError, OSError, KeyError, RuntimeError, ImportError) as exc:
         parser.exit(2, f"Error: {exc}\n")
