@@ -136,7 +136,7 @@ def run_rag_eval(args) -> None:
     session = open_search_session(args, generator)
     try:
         run_dir, summary = run_rag_evaluation(
-            RagPipeline(session, generator), args.questions, args.out_dir,
+            RagPipeline(session, generator, citation_retry=args.citation_retry), args.questions, args.out_dir,
             split=None if args.split == "all" else args.split, limit=args.limit,
             top_k=args.top_k, progress=print_progress,
         )
@@ -159,7 +159,8 @@ def run_cache_eval(args) -> None:
     judges = {name: make_judge(name, generator, args.expansion_model) for name in args.judges}
     try:
         run_dir, summary = run_cache_evaluation(
-            RagPipeline(session, generator, cache), judges, args.seeds, args.questions, args.out_dir,
+            RagPipeline(session, generator, cache, citation_retry=args.citation_retry),
+            judges, args.seeds, args.questions, args.out_dir,
             top_k=args.top_k, warm_with=args.warm, progress=print_progress,
         )
     finally:

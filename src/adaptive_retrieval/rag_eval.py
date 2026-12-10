@@ -54,6 +54,7 @@ def evaluate_answer(pipeline, question: dict, top_k: int) -> dict:
             "status", "route", "answer", "reason", "citations", "passages", "retrieval",
             "metrics", "models", "settings", "raw_generation",
         )},
+        "citation_retry": result.get("citation_retry"),
     }
 
 
@@ -92,6 +93,13 @@ def summarize(records: list[dict]) -> dict:
         "mean_retrieval_ms": _rate(metric("retrieval_ms")),
         "mean_generation_ms": _rate(metric("generation_ms")),
         "mean_llm_tokens": _rate(metric("total_llm_tokens")),
+        "citation_retries": sum(r.get("citation_retry") is not None for r in records),
+        "citation_retry_answers": sum(
+            (r.get("citation_retry") or {}).get("outcome") == "citation_quotes_valid" for r in records
+        ),
+        "citation_retry_outcomes": dict(Counter(
+            r["citation_retry"].get("outcome") for r in records if r.get("citation_retry")
+        )),
         "gate_rate": _rate(r["retrieval"].get("gate_fired", False) for r in records),
         "routes": dict(Counter(r["route"] for r in records)),
         # Kept apart: refusing an unanswerable question is correct, not a failure.
@@ -134,6 +142,7 @@ def run_rag_evaluation(
             "top_k": top_k,
             "index": pipeline.session.metadata,
             "generator": pipeline.generator.model_name,
+            "citation_retry": getattr(pipeline, "citation_retry", False),
             "startup": pipeline.startup,
             **settings,
         },
@@ -161,6 +170,9 @@ def format_rag_summary(summary: dict) -> str:
         f"retrieval {fmt(summary['mean_retrieval_ms'], '.0f')} ms | generation {fmt(summary['mean_generation_ms'], '.0f')} ms",
         f"Mean LLM tokens: {fmt(summary['mean_llm_tokens'], '.0f')} | gate fired: "
         f"{fmt(summary['gate_rate'], '.1%')} | routes: {summary['routes']}",
+        *([f"Citation retries: {summary['citation_retries']} | answered after retry: "
+           f"{summary['citation_retry_answers']} | outcomes: {summary['citation_retry_outcomes']}"]
+          if run.get("citation_retry") else []),
         "Answer correctness is not scored yet (answer_correct is null until the week-8 judge).",
     ])
 

@@ -205,9 +205,21 @@ budget are omitted whole.
    range. Each citation records `quote_match` (`exact` or `formatting`).
    A verbatim quote can still mislead out of context (for example a dropped
    "only for admins" after it).
+   Two repairs keep quotes verbatim and every rule above in force, and each
+   repaired citation records `repair`. A quote spliced with `...` counts as its
+   pieces (`split`) when every piece passes on its own in the cited source, has
+   at least 12 characters, and the answer stays within 4 citations. A quote that
+   is not in its cited source but is in exactly one other source is credited to
+   that source (`relabeled`, with the model's label in `cited_as`).
 3. Inline markers (`[S1]`, `[S1][S2]` or `[S1, S2]`) must name only sources
-   with a verified quote, and at least one marker is required.
+   with a verified quote, and at least one marker is required. When a relabeled
+   quote leaves its old label with no verified quote, the marker moves with it.
 4. Missing, malformed or invalid citations cause a refusal with an explicit reason.
+5. With `rag-eval --citation-retry`, three evidence failures get one more model
+   call: no citations array, a quote over 300 characters, and a quote that is in
+   no source. The retry sees the same sources and the answer, which it may not
+   change, and returns only quotes. Those go through every check above; if they
+   fail, the first refusal reason stands.
 
 **These checks do not prove that every claim follows from its quote.** A model
 can cite a real but irrelevant sentence. Semantic checking (NLI) is planned work.
