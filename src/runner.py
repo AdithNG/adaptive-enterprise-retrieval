@@ -90,6 +90,11 @@ def create_parser() -> argparse.ArgumentParser:
     rag_eval.add_argument("--top-k", type=int, choices=range(1, 21), default=5)
     rag_eval.add_argument("--max-new-tokens", type=int, default=512)
     rag_eval.add_argument("--max-prompt-tokens", type=int, default=4096)
+    rag_eval.add_argument(
+        "--citation-retry", action="store_true",
+        help="Retry once, asking only for quotes, when an answer lacks its citations array "
+             "or a quote is over 300 characters; the answer text is kept",
+    )
 
     interactive = commands.add_parser(
         "interactive", aliases=["chat"], help="Ask repeated questions and inspect source documents"
@@ -146,6 +151,10 @@ def create_parser() -> argparse.ArgumentParser:
     cache_eval.add_argument(
         "--require-exact-quotes", action="store_true",
         help="Store only answers whose quotes all matched exactly",
+    )
+    cache_eval.add_argument(
+        "--citation-retry", action="store_true",
+        help="Warm the cache with the same one-time citation retry as rag-eval --citation-retry",
     )
     ablate = commands.add_parser("ablate", help="Copy a corpus/index pair with one document removed")
     ablate.add_argument("document_id")

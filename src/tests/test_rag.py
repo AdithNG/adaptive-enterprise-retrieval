@@ -8,7 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from adaptive_retrieval.embedding import LocalEmbedder, QUERY_INSTRUCTION
 from adaptive_retrieval.generation import (
-    GenerationOutput, PreparedPrompt, check_answer, citation_markers, prepare_prompt, quote_match,
+    GenerationOutput, PreparedPrompt, check_answer, check_citation_retry, citation_markers,
+    citation_retry_request, prepare_prompt, quote_match,
 )
 from adaptive_retrieval.models import Chunk
 from adaptive_retrieval.pipeline import RagPipeline
@@ -135,6 +136,16 @@ class TolerantQuoteTests(unittest.TestCase):
             ("ask us for the report", "ask US for the report"),
             ("5) Emit detailed telemetry", "3) Emit detailed telemetry"),
             ("045) to ensure the proxy restarts", "(p = 0.045) to ensure the proxy restarts"),
+            # A wrapped prose line keeps its negation; a cell's own "No" still counts.
+            ("require approval for rotation", "Admins do not" + chr(10) + "require approval for rotation"),
+            ("require approval for rotation", "Admins do not\\nrequire approval for rotation"),
+            ("\\nrequire approval for rotation", "Admins do not" + chr(10) + "require approval for rotation"),
+            ("2 hours\\nSev2: 1 day", "Sev1: 12 hours" + chr(10) + "Sev2: 1 day"),
+            # Dropping a rule cannot splice the text on either side into one token.
+            ("Sev0: 30 minutesSev1", "Sev0: 30 minutes\n-----\nSev1: 2 hours"),
+            ("Strongly recommend external storage", "| Optional | No Strongly recommend external storage |"),
+            ("uploaded to incident ticket", "uploaded to incident ticketing"),
+            ("us for the quarterly report", "US for the quarterly report"),
         ]
         for quote, source in cases:
             with self.subTest(quote=quote, source=source):
@@ -149,6 +160,23 @@ class TolerantQuoteTests(unittest.TestCase):
             ("3) Emit detailed telemetry", "3) Emit **detailed** telemetry"),
             ("5 replicas per region", "Plan:" + chr(10) + "- 5 replicas per region"),
             ("5 business days for delivery", "15 business days for delivery or 5 business days for delivery."),
+            # A negation does not cross a table cell, paragraph break or new list item.
+            ("Strongly recommend external storage", "| Optional | No | Strongly recommend external storage |"),
+            ("Rotate keys every 90 days", "Breaking changes: no" + chr(10) * 2 + "Rotate keys every 90 days"),
+            ("Rotate keys every 90 days", "Breaking changes: no" + chr(10) + "- Rotate keys every 90 days"),
+            # Escaped line breaks separate tokens; a decoded bullet is still markup.
+            ("uploaded to incident ticket.", "uploaded to incident ticket.\\n\\nPost-incident review"),
+            ("Success criteria: containment within 45 minutes", "error-rate.\\n- Success criteria: containment within 45 minutes"),
+            # A model may escape the source's real line breaks inside its JSON quote.
+            ("Sev0: 30 minutes\\nSev1: 2 hours", "TTM" + chr(10) + "Sev0: 30 minutes" + chr(10) + "Sev1: 2 hours"),
+            ("- short: <128\\n- medium: 128-1024", "Buckets:" + chr(10) + "- short: <128" + chr(10) + "- medium: 128-1024"),
+            # Heading underlines and rules are formatting, kept or dropped.
+            ("TTM (same across tiers)\nSev0: 30 minutes", "TTM (same across tiers)\n-----------\nSev0: 30 minutes"),
+            ("TTM targets\n=====\nSev0: 30 minutes", "TTM targets\n===========\nSev0: 30 minutes"),
+            # The underline keeps the heading a boundary, so its "not" stays there.
+            ("Rotate keys every 90 days", "Not supported\n-------------\nRotate keys every 90 days"),
+            # A two-letter first word may change its capital.
+            ("in the rare case of conflict", "In the rare case of conflict"),
         ]:
             with self.subTest(quote=quote):
                 self.assertIsNotNone(quote_match(quote, source))
@@ -185,14 +213,87 @@ class TolerantQuoteTests(unittest.TestCase):
         record["answer"] = "Rotate the key."
         self.assertEqual(check_answer(output(record), sources).reason, "citation_markers_do_not_match")
 
-    def test_quote_must_come_from_the_cited_source(self):
+    def test_a_quote_under_the_wrong_label_is_credited_to_its_source(self):
         record = {
             "status": "answer",
             "answer": "Retry with backoff. [S1]",
             "citations": [{"source": "S1", "quote": "Retry with exponential backoff and jitter."}],
         }
         checked = check_answer(output(record), {"S1": CHUNK, "S2": LIST_CHUNK})
-        self.assertEqual(checked.reason, "quote_not_in_source")
+        self.assertEqual(checked.status, "answer")
+        self.assertEqual(checked.answer, "Retry with backoff. [S2]")
+        citation = checked.citations[0]
+        self.assertEqual((citation["source"], citation["cited_as"], citation["repair"], citation["chunk_id"]),
+                         ("S2", "S1", "relabeled", LIST_CHUNK.id))
+
+    def test_a_marker_stays_when_its_label_keeps_a_verified_quote(self):
+        record = {
+            "status": "answer",
+            "answer": "Rotate, then retry with backoff. [S1]",
+            "citations": [{"source": "S1", "quote": CHUNK.text},
+                          {"source": "S1", "quote": "Retry with exponential backoff and jitter."}],
+        }
+        checked = check_answer(output(record), {"S1": CHUNK, "S2": LIST_CHUNK})
+        self.assertEqual(checked.answer, record["answer"])
+        self.assertEqual([c["source"] for c in checked.citations], ["S1", "S2"])
+        self.assertEqual([c["repair"] for c in checked.citations], [None, "relabeled"])
+
+    def test_moved_markers_are_rewritten_inside_groups(self):
+        record = {
+            "status": "answer",
+            "answer": "Retry with backoff [S1, S2] and send the key [S3].",
+            "citations": [{"source": "S1", "quote": "Retry with exponential backoff and jitter."},
+                          {"source": "S2", "quote": "Use an idempotency key to avoid double processing."},
+                          {"source": "S3", "quote": CHUNK.text}],
+        }
+        checked = check_answer(output(record), {"S1": CHUNK, "S2": LIST_CHUNK, "S3": CHUNK})
+        # S3 is also in S1, but the quote is verified where it was cited, so nothing moves to S1.
+        self.assertEqual(checked.answer, "Retry with backoff [S2] and send the key [S3].")
+
+    def test_wrong_label_stays_refused_when_ambiguous_or_absent(self):
+        twin = Chunk("runbook::chunk-1", "runbook", LIST_CHUNK.text, "wiki", None, 100, 260)
+        moved = {"status": "answer", "answer": "Retry with backoff. [S1]",
+                 "citations": [{"source": "S1", "quote": "Retry with exponential backoff and jitter."}]}
+        self.assertEqual(check_answer(output(moved), {"S1": CHUNK, "S2": LIST_CHUNK, "S3": twin}).reason,
+                         "quote_not_in_source")
+        absent = {**moved, "citations": [{"source": "S1", "quote": "Retry with linear backoff and jitter."}]}
+        self.assertEqual(check_answer(output(absent), {"S1": CHUNK, "S2": LIST_CHUNK}).reason,
+                         "quote_not_in_source")
+
+    def test_a_label_split_across_two_sources_keeps_its_marker(self):
+        other = Chunk("faq::chunk-0", "faq", "Rotate signing keys every ninety days at minimum.",
+                      "wiki", None, 0, 49)
+        record = {
+            "status": "answer",
+            "answer": "Rotate keys and retry with backoff. [S1]",
+            "citations": [{"source": "S1", "quote": "Retry with exponential backoff and jitter."},
+                          {"source": "S1", "quote": "Rotate signing keys every ninety days"}],
+        }
+        checked = check_answer(output(record), {"S1": CHUNK, "S2": LIST_CHUNK, "S3": other})
+        self.assertEqual(checked.reason, "citation_markers_do_not_match")
+
+    def test_a_spliced_quote_counts_as_its_verified_pieces(self):
+        record = {**valid_record(), "citations": [
+            {"source": "S1", "quote": "Create a replacement key ... then revoke the old key."}]}
+        checked = check_answer(output(record), {"S1": CHUNK})
+        self.assertEqual(checked.status, "answer")
+        self.assertEqual([(c["quote"], c["repair"]) for c in checked.citations],
+                         [("Create a replacement key", "split"), ("then revoke the old key.", "split")])
+
+    def test_a_splice_cannot_hide_a_crop_a_short_piece_or_add_citations(self):
+        for quote, text in [
+            ("The service is ... available in us-east", "The service is not currently available in us-east."),
+            ("Acme response time ... is 4 hours", "Acme response time is 9 hours. Globex is 4 hours."),
+            ("Create a replacement key ... clients ... revoke the old key", CHUNK.text),
+        ]:
+            with self.subTest(quote=quote):
+                chunk = Chunk("c", "d", text, "wiki", None, 0, len(text))
+                record = {"status": "answer", "answer": "Answer. [S1]",
+                          "citations": [{"source": "S1", "quote": quote}]}
+                self.assertEqual(check_answer(output(record), {"S1": chunk}).reason, "quote_not_in_source")
+        many = {**valid_record(), "citations": [{"source": "S1", "quote": CHUNK.text}] * 3 + [
+            {"source": "S1", "quote": "Create a replacement key ... then revoke the old key."}]}
+        self.assertEqual(check_answer(output(many), {"S1": CHUNK}).reason, "quote_not_in_source")
 
 
 class ContextTests(unittest.TestCase):
@@ -217,6 +318,59 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(seen, [QUERY_INSTRUCTION + "rotate a key", "document content"])
 
 
+class CitationRetryTests(unittest.TestCase):
+    def request(self, record):
+        first = output(record)
+        return citation_retry_request(first, check_answer(first, {"S1": CHUNK}), {"S1": CHUNK})
+
+    def test_only_evidence_failures_qualify(self):
+        answer = valid_record()["answer"]
+        self.assertEqual(self.request({"status": "answer", "answer": answer}).kind, "missing_citations")
+        self.assertEqual(self.request({"status": "answer", "answer": answer, "citations": []}).kind,
+                         "missing_citations")
+        long = {"status": "answer", "answer": answer, "citations": [{"source": "S1", "quote": "x" * 301}]}
+        self.assertEqual(self.request(long).kind, "quote_too_long")
+        absent = {"status": "answer", "answer": answer,
+                  "citations": [{"source": "S1", "quote": "Revoke the old key before anything else."}]}
+        self.assertEqual(self.request(absent).kind, "quote_not_in_source")
+        for record in (
+            {"status": "answer", "answer": "No markers here.", "citations": []},
+            {"status": "answer", "answer": "Unknown source [S7]."},
+            {**valid_record(), "citations": [{"source": "S1", "quote": "too short"}]},
+            {**valid_record(), "citations": [valid_record()["citations"][0]] * 5},
+            {"status": "insufficient_evidence"},
+            # Every quote exists, but splitting the last one would make five citations.
+            {**valid_record(), "citations": [valid_record()["citations"][0]] * 3 + [
+                {"source": "S1", "quote": "Create a replacement key ... then revoke the old key."}]},
+        ):
+            with self.subTest(record=record):
+                self.assertIsNone(self.request(record))
+
+    def test_missing_quote_problem_names_every_bad_quote(self):
+        sources = {"S1": CHUNK, "S2": LIST_CHUNK}
+        record = {"status": "answer", "answer": "Rotate, then retry. [S1][S2]", "citations": [
+            {"source": "S1", "quote": "Revoke the old key before anything else."},
+            {"source": "S2", "quote": "Retry with exponential backoff and jitter."},
+            {"source": "S2", "quote": "Use an idempotency key ... never retry twice."},
+        ]}
+        first = output(record)
+        problem = citation_retry_request(first, check_answer(first, sources), sources).problem
+        self.assertIn('The quote for S1, "Revoke the old key before anything else."', problem)
+        self.assertIn('never retry twice.", is not exact text from S2 or any other source '
+                      '(it joins separate pieces with "...")', problem)
+        self.assertNotIn("exponential", problem)  # verified quotes are not reported
+        self.assertIn("each claim for [S1], [S2]", problem)
+
+    def test_retry_check_uses_the_original_answer(self):
+        retry = output({"citations": [{"source": "S1", "quote": CHUNK.text}]})
+        checked = check_citation_retry(retry, "Revoke the old key. [S1]", {"S1": CHUNK})
+        self.assertEqual((checked.status, checked.answer), ("answer", "Revoke the old key. [S1]"))
+        refused = check_citation_retry(output({"status": "insufficient_evidence"}), "A [S1]", {"S1": CHUNK})
+        self.assertEqual(refused.reason, "model_reported_insufficient_evidence")
+        unmarked = check_citation_retry(retry, "No marker at all.", {"S1": CHUNK})
+        self.assertEqual(unmarked.reason, "citation_markers_do_not_match")
+
+
 class FakeGenerator:
     model_name = "test-generator"
     revision = "test-revision"
@@ -227,7 +381,9 @@ class FakeGenerator:
         self.warmups = 0
         self.calls = 0
         self.record = valid_record()
+        self.queue = []  # when set, outputs are returned in order (first attempt, retry)
         self.sources = {"S1": CHUNK}
+        self.retry_requests = []
 
     def warmup(self):
         self.warmups += 1
@@ -235,9 +391,13 @@ class FakeGenerator:
     def prepare(self, question, passages):
         return PreparedPrompt("test prompt", self.sources, 160)
 
+    def prepare_citation_retry(self, question, sources, retry):
+        self.retry_requests.append(retry)
+        return PreparedPrompt("retry prompt", sources, 200)
+
     def generate(self, prompt, on_progress=None):
         self.calls += 1
-        return output(self.record)
+        return output(self.queue.pop(0) if self.queue else self.record)
 
 
 class PipelineTests(unittest.TestCase):
@@ -254,6 +414,72 @@ class PipelineTests(unittest.TestCase):
             last_timings={"embedding_ms": 0.1, "vector_search_ms": 0.2},
         )
         return RagPipeline(session, FakeGenerator())
+
+    def retry_pipeline(self, *records):
+        pipeline = self.make_pipeline()
+        pipeline.citation_retry = True
+        pipeline.generator.queue = list(records)
+        return pipeline
+
+    def test_citation_retry_adds_quotes_and_keeps_the_answer(self):
+        no_citations = {"status": "answer", "answer": valid_record()["answer"]}
+        # The retry also rewrites the answer; only its citations may be used.
+        retry = {"status": "answer", "answer": "Something else [S1]", "citations": valid_record()["citations"]}
+        result = self.retry_pipeline(no_citations, retry).ask("How do I rotate a key?")
+        self.assertEqual(result["status"], "answer")
+        self.assertEqual(result["answer"], valid_record()["answer"])
+        self.assertEqual(result["citation_retry"]["kind"], "missing_citations")
+        self.assertEqual(result["citation_retry"]["initial_reason"], "missing_or_excess_citations")
+        self.assertEqual(result["citation_retry"]["outcome"], "citation_quotes_valid")
+        self.assertEqual(result["metrics"]["generation_calls"], 2)
+        self.assertEqual(result["metrics"]["output_tokens"], 90)
+        self.assertEqual(result["raw_generation"], json.dumps(no_citations))
+
+    def test_citation_retry_shortens_an_overlong_quote(self):
+        long_quote = {**valid_record(), "citations": [{"source": "S1", "quote": CHUNK.text * 5}]}
+        retry = {"citations": [{"source": "S1", "quote": "update clients, then revoke the old key."}]}
+        pipeline = self.retry_pipeline(long_quote, retry)
+        result = pipeline.ask("How do I rotate a key?")
+        self.assertEqual(result["status"], "answer")
+        self.assertEqual(result["citation_retry"]["kind"], "quote_too_long")
+        self.assertIn("S1 was 330 characters", pipeline.generator.retry_requests[0].problem)
+
+    def test_failed_citation_retry_keeps_the_first_refusal_reason(self):
+        no_citations = {"status": "answer", "answer": valid_record()["answer"]}
+        retry = {"citations": [{"source": "S1", "quote": "Revoke the old key before anything else."}]}
+        result = self.retry_pipeline(no_citations, retry).ask("How do I rotate a key?")
+        self.assertEqual(result["status"], "refusal")
+        self.assertEqual(result["reason"], "missing_or_excess_citations")
+        self.assertEqual(result["citation_retry"]["outcome"], "quote_not_in_source")
+        self.assertEqual(result["metrics"]["generation_calls"], 2)
+
+    def test_citation_retry_replaces_a_quote_that_is_not_in_the_source(self):
+        wrong_quote = {**valid_record(), "citations": [{"source": "S1", "quote": "Revoke the old key before anything else."}]}
+        retry = {"citations": [{"source": "S1", "quote": "update clients, then revoke the old key."}]}
+        pipeline = self.retry_pipeline(wrong_quote, retry)
+        result = pipeline.ask("How do I rotate a key?")
+        self.assertEqual(result["status"], "answer")
+        self.assertEqual(result["answer"], valid_record()["answer"])
+        self.assertEqual(result["citation_retry"]["kind"], "quote_not_in_source")
+        self.assertEqual(result["citation_retry"]["initial_reason"], "quote_not_in_source")
+        self.assertIn('"Revoke the old key before anything else."', pipeline.generator.retry_requests[0].problem)
+
+    def test_citation_retry_is_off_by_default_and_skips_other_failures(self):
+        no_citations = {"status": "answer", "answer": valid_record()["answer"]}
+        pipeline = self.make_pipeline()
+        pipeline.generator.queue = [no_citations]
+        result = pipeline.ask("How do I rotate a key?")
+        self.assertIsNone(result["citation_retry"])
+        self.assertEqual(pipeline.generator.calls, 1)
+        unmarked = {"status": "answer", "answer": "Rotate the key.", "citations": valid_record()["citations"]}
+        pipeline = self.retry_pipeline(unmarked)
+        result = pipeline.ask("How do I rotate a key?")
+        self.assertEqual(result["reason"], "citation_markers_do_not_match")
+        self.assertIsNone(result["citation_retry"])
+        self.assertEqual(pipeline.generator.calls, 1)
+        abstained = self.retry_pipeline({"status": "insufficient_evidence"})
+        self.assertIsNone(abstained.ask("How do I rotate a key?")["citation_retry"])
+        self.assertEqual(abstained.generator.calls, 1)
 
     def test_reuse_models_and_measure_both_answer_and_refusal(self):
         pipeline = self.make_pipeline()

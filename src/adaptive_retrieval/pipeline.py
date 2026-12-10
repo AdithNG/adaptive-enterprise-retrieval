@@ -8,7 +8,9 @@ from time import perf_counter
 
 from .cache import CacheDecision, VerifiedCache
 from .generation import (
-    CHECKER_VERSION, PROMPT_VERSION, SYSTEM_PROMPT, CheckedAnswer, QwenGenerator, check_answer,
+    CHECKER_VERSION, CITATION_RETRY_KINDS, CITATION_RETRY_PROMPT, PROMPT_VERSION, SYSTEM_PROMPT,
+    CheckedAnswer,
+    QwenGenerator, check_answer, check_citation_retry, citation_retry_request,
 )
 from .interactive import SearchSession
 
@@ -16,11 +18,13 @@ from .interactive import SearchSession
 class RagPipeline:
     def __init__(
         self, session: SearchSession, generator: QwenGenerator,
-        cache: VerifiedCache | None = None,
+        cache: VerifiedCache | None = None, *, citation_retry: bool = False,
     ) -> None:
         self.session = session
         self.generator = generator
         self.cache = cache
+        # One citation-only retry for missing citations or an overlong quote.
+        self.citation_retry = citation_retry
         self.startup: dict[str, float] = {}
         self.ready = False
         self._chunks: dict | None = None
@@ -52,6 +56,10 @@ class RagPipeline:
             "checker_version": CHECKER_VERSION,
             # Experiment arms must never share answers, but do not invalidate each other.
             "scope": {
+                # Only present when on, so caches built without the retry stay valid.
+                **({"citation_retry_prompt_sha256": hashlib.sha256(
+                    CITATION_RETRY_PROMPT.encode()).hexdigest(),
+                    "citation_retry_kinds": list(CITATION_RETRY_KINDS)} if self.citation_retry else {}),
                 "retriever": retriever,
                 "candidate_depth": getattr(self.session, "candidate_depth", None),
                 "expansion_candidates": (
@@ -151,6 +159,23 @@ class RagPipeline:
             )
         else:
             checked = check_answer(generation, prompt.sources)
+        checked_at = perf_counter()
+        retry_audit, retry_output = None, None
+        if self.citation_retry and generation is not None and checked.status != "answer":
+            request = citation_retry_request(generation, checked, prompt.sources)
+            if request is not None:
+                retry_audit = {"kind": request.kind, "problem": request.problem,
+                               "initial_reason": checked.reason}
+                retry_prompt = self.generator.prepare_citation_retry(question, prompt.sources, request)
+                if retry_prompt is None:
+                    retry_audit["outcome"] = "sources_did_not_fit"
+                else:
+                    retry_output = self.generator.generate(retry_prompt, on_progress)
+                    retried = check_citation_retry(retry_output, request.answer, prompt.sources)
+                    retry_audit.update(outcome=retried.reason, raw_generation=retry_output.text)
+                    # A failed retry keeps the first refusal reason, so reason counts stay comparable.
+                    if retried.status == "answer":
+                        checked = retried
         finished = perf_counter()
         labels = {chunk.id: label for label, chunk in prompt.sources.items()}
         retrieval = dict(getattr(self.session, "last_trace", {}) or {})
@@ -161,9 +186,9 @@ class RagPipeline:
             route = "second_pass" if rounds > 1 else "single_pass"
         expansion_in = retrieval.get("expansion_input_tokens", 0)
         expansion_out = retrieval.get("expansion_output_tokens", 0)
-        generation_tokens = (
-            (generation.prompt_tokens + generation.output_tokens) if generation else 0
-        )
+        attempts = [attempt for attempt in (generation, retry_output) if attempt is not None]
+        prompt_tokens = sum(attempt.prompt_tokens for attempt in attempts)
+        output_tokens = sum(attempt.output_tokens for attempt in attempts)
         judge_tokens = lookup.get("judge_input_tokens", 0) + lookup.get("judge_output_tokens", 0)
         result = {
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -194,7 +219,7 @@ class RagPipeline:
                 "top_k": top_k, "max_new_tokens": self.generator.max_new_tokens,
                 "max_prompt_tokens": self.generator.max_prompt_tokens,
                 "temperature": 0.0, "prompt_version": PROMPT_VERSION,
-                "checker_version": CHECKER_VERSION,
+                "checker_version": CHECKER_VERSION, "citation_retry": self.citation_retry,
                 "retriever": getattr(self.session, "retriever", "cosine"),
                 "expander": (
                     getattr(getattr(self.session, "expander", None), "model_name", None)
@@ -209,21 +234,24 @@ class RagPipeline:
                 "retrieval_ms": (retrieved - search_started) * 1000 + (embedding_ms or 0.0),
                 "prompt_ms": (prepared - retrieved) * 1000,
                 "generation_ms": (generated - prepared) * 1000,
-                "validation_ms": (finished - generated) * 1000,
+                "validation_ms": (checked_at - generated) * 1000,
+                # Prompt, generation and checking of the citation retry; 0 when none ran.
+                "citation_retry_ms": (finished - checked_at) * 1000,
                 "total_ms": (finished - started) * 1000,
                 "first_token_ms": generation.first_token_ms if generation else None,
                 "decode_tokens_per_second": (
                     generation.decode_tokens_per_second if generation else None
                 ),
-                "prompt_tokens": generation.prompt_tokens if generation else 0,
-                "output_tokens": generation.output_tokens if generation else 0,
+                # Both attempts when a citation retry ran.
+                "prompt_tokens": prompt_tokens,
+                "output_tokens": output_tokens,
                 "retrieved_chunks": len(passages),
                 "context_chunks": len(prompt.sources),
                 "retrieval_rounds": rounds,
                 "expansion_input_tokens": expansion_in,
                 "expansion_output_tokens": expansion_out,
-                "total_llm_tokens": generation_tokens + expansion_in + expansion_out + judge_tokens,
-                "generation_calls": int(generation is not None),
+                "total_llm_tokens": prompt_tokens + output_tokens + expansion_in + expansion_out + judge_tokens,
+                "generation_calls": len(attempts),
                 "expansion_calls": len(retrieval.get("expansion_texts", [])),
                 "api_calls": 0,
                 "cost_usd": None,
@@ -231,6 +259,8 @@ class RagPipeline:
             "startup": self.startup,
             # Retain the raw result for diagnosing failed output/citation checks.
             "raw_generation": generation.text if generation else None,
+            # kind, problem, initial_reason, outcome and the retry's raw output; None if no retry.
+            "citation_retry": retry_audit,
         }
         if self.cache is not None:
             admitted, admission = (False, "admission_disabled")
@@ -296,4 +326,5 @@ class RagPipeline:
             },
             "startup": self.startup,
             "raw_generation": None,
+            "citation_retry": None,
         }
