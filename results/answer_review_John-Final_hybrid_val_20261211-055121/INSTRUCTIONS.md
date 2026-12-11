@@ -1,0 +1,3 @@
+# Blinded answer review
+
+Inspect each task's question, gold answer, rubric, and actual supplied context. Add a boolean `correct` to each judgment, replace the empty `judge` with your reviewer identity, and record reasons in `review_notes`. Correct answers must satisfy essential rubric facts without material unsupported or contradictory claims. Optional facts are not mandatory; negative rubric constraints must be respected. Optionally add `nli` as entailment, neutral, or contradiction. Model suggestions and policy names are omitted to reduce reviewer bias. Do not alter answer or trace_sha256. Have a second reviewer adjudicate disagreements. Refusals and answers to explicitly unanswerable questions are scored automatically.

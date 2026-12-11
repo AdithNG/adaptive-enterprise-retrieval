@@ -1,0 +1,88 @@
+{
+  "invalid_json_diagnostic": {
+    "visible": {
+      "single_trailing_quote_answer": 44
+    },
+    "same_docs": {
+      "single_trailing_quote_answer": 49
+    }
+  },
+  "scope": "68 saved explicit abstentions, both modes, from 310 John-Final dev questions",
+  "review": "Codex qualitative grading of changed answers against reference and cited quotes. Correct requires all essential requested facts, no material errors. Citation support requires the cited excerpts to support the material claims for the entity and scope asked. Absolute accuracy of unchanged answers was not graded.",
+  "grading": [
+    {
+      "key": "83aa66e006a0",
+      "question_id": "qst_0065",
+      "correct": false,
+      "supported": false,
+      "note": "The reference gives 16:09 and 16:34 UTC. The evidence timestamps drafting a customer response, not incident start or mitigation.",
+      "mode": "same_docs"
+    },
+    {
+      "key": "71d40102dc43",
+      "question_id": "qst_0092",
+      "correct": true,
+      "supported": true,
+      "note": "The deploy-bot line establishes start time and region; the traffic line establishes the 1% to 5% three-hour ramp.",
+      "mode": "visible"
+    },
+    {
+      "key": "bde84ecff32e",
+      "question_id": "qst_0190",
+      "correct": false,
+      "supported": false,
+      "note": "It attributes an Optimize 1.3 route-config change to an unrelated OIDC incident and recommends removing the wrong field.",
+      "mode": "visible"
+    }
+  ],
+  "by_mode": {
+    "visible": {
+      "accepted": 2,
+      "answerable_answered": 2,
+      "unanswerable_answered": 0,
+      "correct_recoveries": 1,
+      "correct_and_citation_supported": 1,
+      "net_correct_delta": 1,
+      "net_correct_delta_pp": 0.3225806451612903,
+      "baseline_answers": 176,
+      "mean_incremental_seconds_per_retry": 5.844914410470879,
+      "mean_incremental_seconds_per_dev_question": 1.2821102577807089,
+      "final_reasons": {
+        "invalid_response_format": 44,
+        "citation_quotes_valid": 2,
+        "model_reported_insufficient_evidence": 21,
+        "missing_or_excess_citations": 1
+      },
+      "remaining_false_refusals": 114,
+      "total_accepted_on_dev": 178,
+      "mean_incremental_tokens_per_dev_question": 644.6548387096774
+    },
+    "same_docs": {
+      "accepted": 1,
+      "answerable_answered": 1,
+      "unanswerable_answered": 0,
+      "correct_recoveries": 0,
+      "correct_and_citation_supported": 0,
+      "net_correct_delta": 0,
+      "net_correct_delta_pp": 0.0,
+      "baseline_answers": 176,
+      "mean_incremental_seconds_per_retry": 5.971301373235987,
+      "mean_incremental_seconds_per_dev_question": 1.3098338496130553,
+      "final_reasons": {
+        "invalid_response_format": 49,
+        "citation_quotes_valid": 1,
+        "model_reported_insufficient_evidence": 18
+      },
+      "remaining_false_refusals": 115,
+      "total_accepted_on_dev": 177,
+      "mean_incremental_tokens_per_dev_question": 651.1064516129032
+    }
+  },
+  "paired_correct": {
+    "both": 0,
+    "visible_only": [
+      "qst_0092"
+    ],
+    "same_docs_only": []
+  }
+}
