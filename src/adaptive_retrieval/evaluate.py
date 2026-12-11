@@ -15,6 +15,8 @@ from .vector_index import file_sha256
 
 
 TOP_K = 5
+# Deeper cutoff reported next to nDCG@5; the prompt still gets TOP_K passages.
+EXTRA_NDCG_K = 7
 SPLITS = ("dev", "val", "test")
 
 
@@ -101,6 +103,8 @@ def evaluate_question(session, question: dict) -> dict:
         "answerable": bool(gold),
         "gold_rank": gold_rank,
         **ranking_metrics([item["doc_id"] for item in ranked], gold),
+        f"ndcg@{EXTRA_NDCG_K}": ranking_metrics(
+            [item["doc_id"] for item in ranked], gold, EXTRA_NDCG_K)[f"ndcg@{EXTRA_NDCG_K}"],
         "retrieval_ms": elapsed_ms,
         "timings": dict(getattr(session, "last_timings", {}) or {}),
         "gate_fired": bool(trace.get("gate_fired", False)),
@@ -130,7 +134,11 @@ def summarize_records(records: list[dict]) -> dict:
     scored = [rows for rows in by_question.values() if rows[0]["answerable"]]
     latencies = [record["retrieval_ms"] for record in records]
     metrics = {}
-    for name in ("hit@1", f"hit@{TOP_K}", f"recall@{TOP_K}", f"ndcg@{TOP_K}", "reciprocal_rank"):
+    names = ["hit@1", f"hit@{TOP_K}", f"recall@{TOP_K}", f"ndcg@{TOP_K}", "reciprocal_rank"]
+    # Records saved before nDCG@7 existed lack it; skip it rather than fail.
+    if scored and all(f"ndcg@{EXTRA_NDCG_K}" in row for rows in scored for row in rows):
+        names.append(f"ndcg@{EXTRA_NDCG_K}")
+    for name in names:
         key = "mrr" if name == "reciprocal_rank" else name
         metrics[key] = mean(mean(row[name] for row in rows) for rows in scored) if scored else None
     return {
@@ -261,7 +269,10 @@ def format_summary(summary: dict) -> str:
         f"Scored {summary['scored']} of {summary['questions']} questions "
         f"({unscored} have no correct document)"
         + (f"; {repeats} passes, {summary['requests']} requests" if repeats > 1 else ""),
-        f"nDCG@{TOP_K}: {summary[f'ndcg@{TOP_K}']:.3f} | Recall@{TOP_K}: {summary[f'recall@{TOP_K}']:.3f} | "
+        f"nDCG@{TOP_K}: {summary[f'ndcg@{TOP_K}']:.3f} | "
+        + (f"nDCG@{EXTRA_NDCG_K}: {summary[f'ndcg@{EXTRA_NDCG_K}']:.3f} | "
+           if summary.get(f"ndcg@{EXTRA_NDCG_K}") is not None else "")
+        + f"Recall@{TOP_K}: {summary[f'recall@{TOP_K}']:.3f} | "
         f"Hit@1: {summary['hit@1']:.3f} | Hit@{TOP_K}: {summary[f'hit@{TOP_K}']:.3f} | MRR: {summary['mrr']:.3f}",
         f"Latency: mean {summary['mean_ms']:.1f} ms | p95 {summary['p95_ms']:.1f} ms | "
         f"gate fired: {summary['gate_rate']:.1%}",

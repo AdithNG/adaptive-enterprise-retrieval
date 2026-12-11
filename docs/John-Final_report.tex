@@ -1,0 +1,569 @@
+  % John-Final report: Cost-Aware Adaptive Retrieval for Enterprise Support
+  % Team 13, CSCI 544, Fall 2026.  Compile with pdflatex (Overleaf works as is).
+  % \TEST{} marks a number that comes from the single test-set run.
+  \documentclass[10pt]{article}
+  \usepackage[margin=1in]{geometry}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage{microtype}
+  \usepackage{booktabs}
+  \usepackage{multirow}
+  \usepackage{graphicx}
+  \usepackage{xcolor}
+  \usepackage{tikz}
+  \usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+  \usepackage{pgfplots}
+  \pgfplotsset{compat=1.17}
+  \usepackage{caption}
+  \captionsetup{font=small,labelfont=bf}
+  \usepackage[hidelinks]{hyperref}
+  \usepackage{natbib}
+  \setlength{\parskip}{3pt}
+  \setlength{\tabcolsep}{4pt}
+  
+  \newcommand{\TEST}[1][]{\textcolor{red}{\textbf{T}}}  % test-set slot
+  \newcommand{\TODO}[1]{\textcolor{orange}{[#1]}}
+  \newcommand{\sys}[1]{\textsc{#1}}
+  
+  \title{Cost-Aware Adaptive Retrieval for Enterprise Support}
+  \author{Team 13 \quad \TODO{member names} \\ CSCI 544, Fall 2026}
+  \date{}
+  
+  \begin{document}
+  \maketitle
+  
+  \begin{abstract}
+  Enterprise assistants answer questions over scattered internal documents, and
+  every answer costs model time. We built a fully local retrieval-augmented
+  assistant that tries to spend effort only where it is needed: hybrid keyword and
+  dense search for every question, a second LLM-expanded search only when the two
+  searches disagree, a quote-checked generator that refuses instead of guessing,
+  and a cache that reuses verified answers for repeated questions. On a
+  490-question enterprise benchmark split into dev, val and test, hybrid search
+  beats either retriever alone on every split. The disagreement gate matched the
+  search quality of expanding every query (LameR) at less than half the cost, and
+  improved search over hybrid on dev and val, but not on test. It did not produce
+  more correct answers: over the 180 held-out val and test questions the gated
+  system and plain hybrid are tied at 100 correct (5 gained, 5 lost; $\Delta = 0.0$
+  points, 95\% CI $[-3.3, +3.3]$), while the gate costs 1.4--2.1\,s and
+  990--1{,}340 tokens more per question. Always expanding was not significantly
+  better either ($+2.2$ points $[-2.8, +7.8]$) at 1.7--1.9$\times$ hybrid's latency.
+  The quote checker refuses 26--37\% of answerable questions, mostly with the right
+  document already in the prompt, and three of five systems answered the single
+  unanswerable test question. A same-question judge makes the answer cache safe
+  (0 of 24 near-miss questions reused). In this setting the bottleneck is the small
+  generator, not retrieval.
+  \end{abstract}
+  
+  %-------------------------------------------------------------------------------
+  \section{What were we trying to do?}
+  Companies keep their know-how in wikis, email, chat, meeting notes and code
+  reviews. When an employee or customer asks a question, someone has to dig
+  through all of it. We built an assistant that reads those documents and answers,
+  and we tried to make it \emph{spend effort only where effort is needed}: if the
+  same question was already answered and checked, give that answer again; if the
+  question is easy, look things up once; if the first look-up seems unreliable,
+  look a second way; and if the documents do not contain the answer, say so
+  instead of guessing. The goal was answers that are \textbf{faster and cheaper on
+  average without being worse}, with an honest ``I don't know'' when the documents
+  do not support an answer.
+  
+  \section{Who cares? What difference would success make?}
+  Support and internal-help teams answer the same questions repeatedly, and each
+  answer costs model time and, with hosted models, money. Wrong answers are
+  expensive in enterprise settings (policy, pricing, incident procedures), so a
+  system that refuses when unsure is more trustworthy than one that always
+  answers. Many companies cannot send internal documents to an outside service, so
+  a small model that runs on one laptop matters. Success would mean lower average
+  latency and compute per question, no loss in correctness, and every answer
+  backed by a quote a person can check.
+  
+  \section{How is it done today, and what are the limits?}
+  Standard retrieval-augmented generation (RAG) runs one fixed search, passes the
+  top-$k$ passages to a generator and treats every question the same
+  \citep{lewis2020rag}. This wastes work on easy and repeated questions and gives
+  up on hard ones. Adaptive-RAG routes questions with a learned complexity
+  classifier \citep{jeong2024adaptive}; Self-RAG trains the generator to decide
+  when to retrieve and to critique itself \citep{asai2024selfrag}. Both report
+  quality on public QA sets, not end-to-end latency and cost on noisy,
+  multi-source company documents. Query expansion with LLMs---LameR
+  \citep{shen2023lamer}, HyDE \citep{gao2023hyde}, query2doc
+  \citep{wang2023query2doc}---improves recall by drafting an answer and searching
+  with it, but adds an LLM call to \emph{every} query. Semantic caches such as
+  GPTCache \citep{bang2023gptcache} reuse answers for similar questions, but
+  similarity alone cannot tell ``same question, different wording'' from
+  ``different question about the same document''. Selective QA studies when a
+  model should abstain \citep{kamath2020selective}, usually from model confidence
+  rather than verifiable evidence.
+  
+  The limits we target are (1) uniform cost per question, (2) no safe reuse of
+  verified answers, (3) fluent but unsupported answers, and (4) evaluations that
+  report retrieval scores as if they measured answer quality.
+  
+  %-------------------------------------------------------------------------------
+  \section{What is new in our approach, and why did we think it would work?}
+  Figure~\ref{fig:pipeline} shows the pipeline.
+  
+  \begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+    node distance=4mm and 6mm,
+    box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=8mm, inner sep=3pt},
+    dec/.style={draw, diamond, aspect=2.2, align=center, font=\footnotesize, inner sep=1pt},
+    arr/.style={-{Stealth[length=2mm]}, thick}]
+    \node[box] (q) {Question};
+    \node[dec, right=of q] (cache) {Cache hit?\\(sim $\ge$ 0.80\\+ judge YES)};
+    \node[box, above right=2mm and 8mm of cache, fill=green!8] (serve) {Serve stored\\checked answer};
+    \node[box, below right=4mm and 6mm of cache] (hyb) {Hybrid search\\BM25S + dense\\(RRF, $k{=}60$)};
+    \node[dec, right=of hyb] (gate) {Top docs\\disagree?};
+    \node[box, above right=2mm and 6mm of gate, fill=orange!10] (lamer) {LameR: 2 drafts\\$\rightarrow$ new keyword\\ranking, re-fuse};
+    \node[box, below right=2mm and 6mm of gate] (gen) {Qwen3-4B answers\\from top-5 passages\\with quotes};
+    \node[dec, right=8mm of gen] (chk) {Quotes\\verbatim?};
+    \node[box, above=6mm of chk, fill=green!8] (ans) {Answer\\(+ store in cache)};
+    \node[box, below=4mm of chk, fill=red!8] (ref) {Refuse with\\reason};
+    \draw[arr] (q) -- (cache);
+    \draw[arr] (cache) |- node[pos=0.75, above, font=\scriptsize]{yes} (serve);
+    \draw[arr] (cache) |- node[pos=0.75, below, font=\scriptsize]{no} (hyb);
+    \draw[arr] (hyb) -- (gate);
+    \draw[arr] (gate) |- node[pos=0.75, above, font=\scriptsize]{yes} (lamer);
+    \draw[arr] (gate) |- node[pos=0.75, below, font=\scriptsize]{no} (gen);
+    \draw[arr] (lamer) -| (gen);
+    \draw[arr] (gen) -- (chk);
+    \draw[arr] (chk) -- node[right, font=\scriptsize]{yes} (ans);
+    \draw[arr] (chk) -- node[right, font=\scriptsize]{no (after 1 retry)} (ref);
+  \end{tikzpicture}
+  \caption{Pipeline. Green: answer returned; orange: the optional second search;
+  red: refusal. The gate costs nothing to compute; expansion costs one LLM call
+  with two samples.}
+  \label{fig:pipeline}
+  \end{figure}
+  
+  \paragraph{Hybrid search.} BM25S keyword search \citep{lu2024bm25s} and
+  Qwen3-Embedding-0.6B dense search \citep{zhang2025qwen3emb} (exact FAISS index,
+  \citealp{johnson2019faiss}) each return 50 candidates, fused with reciprocal rank
+  fusion, $k=60$ \citep{cormack2009rrf}. Enterprise text mixes exact identifiers
+  (config keys, ticket numbers) that keyword search finds with paraphrased
+  questions that dense search finds.
+  
+  \paragraph{Disagreement gate.} If keyword and dense search put different
+  documents first, we run LameR expansion: the generator model drafts two short
+  pseudo-answers (temperature 0.3, 64 tokens) from the top five keyword passages,
+  and the question plus drafts becomes a keyword query whose ranking replaces the
+  original keyword ranking in the fusion. Otherwise we skip it. Disagreement is a
+  free, training-free signal of a hard question, so expansion is paid for on only
+  about 40\% of questions. When the gate stays off, the system is exactly hybrid
+  search (byte-identical prompts and outputs).
+  
+  \paragraph{Quote-checked generation with refusal.} Qwen3-4B-Instruct (4-bit,
+  MLX; \citealp{qwen2025qwen3}) receives the top five passages within a
+  4{,}096-token budget and must answer in JSON with \texttt{[S\#]} markers and
+  verbatim supporting quotes, or return \texttt{insufficient\_evidence}. Code
+  checks that every quote is a contiguous span of whole tokens in the cited
+  passage, so a quote cannot crop a negation, number or range. A failed check
+  becomes a refusal with a recorded reason; if only the citation block is
+  malformed, the model gets one quotes-only retry. Every answer is auditable, and
+  ``unsupported'' becomes an explicit refusal instead of a hallucination.
+  
+  \paragraph{Verified-answer cache.} Only answers that passed the checker are
+  stored. A lookup finds stored questions with embedding similarity $\ge 0.80$,
+  checks that the stored sources still exist and key terms match, and asks the LLM
+  whether the two questions (and only the questions) are the same. Similarity finds
+  candidates cheaply; the judge rejects near-misses (same document, different ask).
+  
+  \paragraph{What is new.} A training-free gate from retriever disagreement,
+  evaluated head-to-head against always-on LameR in the same pipeline; a strict,
+  adversarially tested quote checker as the refusal mechanism (it accepted 99.7\%
+  of verbatim quotes and none of the corrupted ones in fuzzing); a cache that
+  separates paraphrases from near-misses; and latency and token accounting for
+  every stage, run entirely on one laptop.
+  
+  %-------------------------------------------------------------------------------
+  \section{How did we run experiments?}
+  \paragraph{Data.} We use Onyx EnterpriseRAG-Bench v1.0.0 \citep{onyx2025bench}
+  (Confluence, Gmail, Slack, GitHub, Google Drive, meeting transcripts): all 490
+  questions with gold documents, over one corpus of 921 documents cut into 4{,}952
+  paragraph-aware chunks (240 words, 40-word overlap). Questions sharing a gold
+  document stay in one split, and every question we had inspected before splitting
+  is in dev (Table~\ref{tab:splits}).
+  
+  \begin{table}[h]
+  \centering\small
+  \begin{tabular}{lrrrrr}
+  \toprule
+  Split & Questions & Answerable & Unanswerable & Semantic & Multi-document \\
+  \midrule
+  Dev  & 310 & 292 & 18 & 70 & 14 \\
+  Val  &  90 &  89 &  1 & 28 &  3 \\
+  Test &  90 &  89 &  1 & 27 &  3 \\
+  \bottomrule
+  \end{tabular}
+  \caption{The John-Final splits. Other types: basic, intra-document reasoning,
+  constrained, project-related, conflicting information, miscellaneous.}
+  \label{tab:splits}
+  \end{table}
+  
+  \paragraph{Systems.} Five retrieval settings share the generator, prompt,
+  checker, corpus and index: \sys{Dense}, \sys{Keyword}, \sys{Hybrid} (the fixed
+  baseline), \sys{Always} (hybrid + LameR on every question, the prior-work
+  setting) and \sys{Gated} (hybrid + disagreement gate, our proposal). All final
+  runs use five passages, a 4{,}096-token prompt budget, 512 new tokens, checker v5
+  and one citation retry. The cache is evaluated on dev-seeded repeats.
+  
+  \paragraph{Protocol.} We tuned only on dev. On 2026-12-10, before any val answer
+  was seen, we froze the system (Qwen3-4B expander, which beat Llama~3.2~3B on dev;
+  disagreement gate; five passages; checker v5 with one retry), then ran val once
+  and test once, each with search and full answers for all five systems. Hardware
+  is an Apple M4 Pro with 48\,GB; models are warmed before timing, and every run
+  records commit, model revisions, data hashes and hardware. Generation is greedy,
+  so answer runs are deterministic; fast search runs repeat 8 times only to
+  stabilize latency (rankings were identical across passes).
+  
+  \section{What hypotheses did the experiments test?}
+  \begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{H1 (hybrid).} Fusing keyword and dense search finds the right
+  document more often than either alone, at negligible extra cost.
+  \item \textbf{H2 (gate).} Expanding only when the two searches disagree keeps most
+  of the benefit of always expanding at a fraction of the cost, and improves
+  answers over hybrid.
+  \item \textbf{H3 (cache).} Reusing checked answers for repeated questions cuts
+  latency and tokens without serving answers to different questions.
+  \item \textbf{H4 (refusal).} Quote-checked generation refuses unanswerable
+  questions while keeping false refusals of answerable ones low.
+  \end{itemize}
+  
+  \section{How did we evaluate quality?}
+  \textbf{Retrieval} (document level, answerable questions): nDCG@5, Recall@5,
+  Hit@1, MRR. \textbf{End-to-end:} answer rate; false-refusal rate; refusal of
+  unanswerable questions; whether a gold document reached the prompt; and
+  \textbf{correctness}. An answer is correct if it states the essential facts of
+  the benchmark's reference answer and rubric with no material wrong or
+  contradictory claim; leaving out a part the question explicitly asks for makes it
+  incorrect, and refusing an answerable question counts as not correct.
+  \textbf{Cost:} mean and p95 latency, search and generation time, all LLM tokens
+  (generation, expansion, judge), and latency and tokens per correct answer.
+  \textbf{Cache:} paraphrase hit rate, near-miss wrong-reuse rate, correctness of
+  served answers and break-even repeat rate.
+  
+  \textbf{Grading.} Correctness was graded by an AI reviewer, not by people. For
+  val and test, all answers from all five systems were pooled, identical answers
+  merged, and the distinct answers shuffled with no system label before grading
+  (Claude Opus 5.5 against the reference answer and rubric; 201 distinct val
+  and 193 distinct test answers). Dev labels come from an earlier grader (Codex) and cover fewer systems,
+  so correctness claims rest on val and test and systems are compared within a
+  split. \TODO{Teammate check of $\sim$60 labels and agreement rate.}
+  
+  \textbf{Statistics.} Paired bootstrap over questions (2{,}000 resamples, grouped
+  by gold document for correctness) and sign tests on questions whose outcome
+  changes. Val and test each have 89 answerable questions, so we report intervals.
+  
+  %-------------------------------------------------------------------------------
+  \section{Results}
+  
+  \subsection{H1: Search}
+  \begin{table}[t]
+  \centering\small
+  \begin{tabular}{lcccccc r}
+  \toprule
+  & \multicolumn{2}{c}{Dev (292)} & \multicolumn{2}{c}{Val (89)} & \multicolumn{2}{c}{Test (89)} & Search time \\
+  \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+  Retriever & nDCG@5 & Hit@1 & nDCG@5 & Hit@1 & nDCG@5 & Hit@1 & (val, mean) \\
+  \midrule
+  \sys{Dense}   & 0.789 & 0.726 & 0.845 & 0.753 & 0.815 & 0.742 & 31\,ms \\
+  \sys{Keyword} & 0.847 & 0.781 & 0.877 & 0.831 & 0.877 & 0.854 & 0.4\,ms \\
+  \sys{Hybrid}  & 0.876 & 0.818 & 0.902 & 0.843 & \textbf{0.918} & \textbf{0.876} & 31\,ms \\
+  \sys{Gated}   & 0.895 & \textbf{0.863} & \textbf{0.920} & \textbf{0.876} & 0.909 & 0.865 & 2.39\,s \\
+  \sys{Always}  & \textbf{0.897} & \textbf{0.863} & \textbf{0.920} & \textbf{0.876} & 0.910 & 0.865 & 5.64\,s \\
+  \bottomrule
+  \end{tabular}
+  \caption{Document retrieval. Recall@5 and MRR follow the same order (val
+  hybrid 0.937 / 0.899; test 0.951 / 0.919).}
+  \label{tab:search}
+  \end{table}
+  
+  Table~\ref{tab:search} supports H1. Hybrid beats dense by $+0.086$ nDCG@5 on dev
+  (95\% CI $[+0.060, +0.115]$), $+0.057$ on val ($[+0.019, +0.094]$) and $+0.103$
+  on test ($[+0.054, +0.154]$) at about 1\,ms extra. Its edge over keyword search is
+  significant on dev ($+0.028$ $[+0.004, +0.053]$) and test ($+0.040$ $[+0.003,
+  +0.080]$) but not on val ($+0.026$ $[-0.017, +0.071]$). The hardest questions are \emph{semantic} ones (dev hybrid Hit@1
+  0.543) and \emph{multi-document} ones (dev Recall@5 0.499 against a ceiling of
+  0.741, because these need 2--10 documents and the prompt holds about 3).
+  
+  \subsection{H2: The disagreement gate}
+  \begin{table}[t]
+  \centering\small
+  \begin{tabular}{lccc}
+  \toprule
+  & Dev & Val & Test \\
+  \midrule
+  Gate fires on & 123/310 (39.7\%) & 40/90 (44.4\%) & 32/90 (35.6\%) \\
+  Hybrid top document right: searches agree & 175/180 (97\%) & 49/50 (98\%) & 56/58 (97\%) \\
+  \quad searches disagree (hybrid $\rightarrow$ after expansion) & 64 $\rightarrow$ 77 of 112 & 26 $\rightarrow$ 29 of 39 & 22 $\rightarrow$ 21 of 31 \\
+  nDCG@5 gain over hybrid: \sys{Gated} / \sys{Always} & $+0.019$ / $+0.022$ & $+0.017$ / $+0.017$ & $-0.009$ / $-0.007$ \\
+  Share of \sys{Always}' gain kept by \sys{Gated} & 88\% & 100\% & no gain \\
+  Expansion tokens per question: \sys{Gated} / \sys{Always} & 1{,}188 / 3{,}016 & 1{,}312 / 2{,}985 & 1{,}090 / 3{,}047 \\
+  Search time: \sys{Gated} / \sys{Always} & 2.17 / 4.66\,s & 2.39 / 5.64\,s & 1.69 / 4.96\,s \\
+  Random gate at same rate: share of draws gate beats (nDCG@5) & 100\% & 98\% & 12\% \\
+  \bottomrule
+  \end{tabular}
+  \caption{The gate selects the questions where a second search helps search.
+  Single-pass search runs; the random gate uses 1{,}000 draws.}
+  \label{tab:gate}
+  \end{table}
+  
+  Disagreement marks hard questions on every split (Table~\ref{tab:gate}): when
+  the searches agree, hybrid's top document is right 97--98\% of the time; when
+  they disagree, only 57--71\%. On dev and val, expanding exactly those questions
+  keeps 88--100\% of the nDCG gain of expanding every question, at 40--44\% of the
+  expansion calls and less than half the search time, and beats a random gate at
+  the same rate in almost every draw. \textbf{On test the search gain disappears:}
+  expansion helped 5 and hurt 5 of the 31 answerable disagreement questions
+  ($\Delta$nDCG@5 $-0.009$ $[-0.032, +0.013]$), always-expanding was no better
+  ($-0.007$), and the gate beat only 12\% of random gates. Whether LLM expansion
+  helps search at all depended on the question set: it did on two of three splits. Because generation is
+  deterministic, \sys{Gated} and \sys{Always} produce byte-identical outputs on
+  every question where the gate fires (123/123 dev, 40/40 val, 32/32 test), so the two differ
+  only on questions where both searches already agreed. The expander matters:
+  with Llama~3.2~3B the gate changed passages on dev but netted zero answers (13
+  gained, 13 lost); with Qwen3-4B it gained 10 on dev (16 vs 6, $p=0.052$).
+  
+  \subsection{End-to-end answers}
+  \begin{table}[t]
+  \centering\small
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{l rrrr rr rr c}
+  \toprule
+  & \multicolumn{4}{c}{Quality (89 answerable)} & \multicolumn{2}{c}{Per question} & \multicolumn{2}{c}{Per correct answer} & $\Delta$ correct vs \sys{Hybrid} \\
+  \cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+  System & Answered & Correct & Precision & False ref. & Latency & Tokens & Latency & Tokens & pts [95\% CI] \\
+  \midrule
+  \multicolumn{10}{l}{\emph{Val (one unanswerable question, refused by all five)}} \\
+  \sys{Dense}   & 60 & 44 & 73.3\% & 32.6\% & \textbf{5.62\,s} & \textbf{3{,}030} & 11.5\,s & 6{,}198 & $-7.8$ $[-17.0, +1.1]$ \\
+  \sys{Keyword} & 62 & 49 & 79.0\% & 30.3\% & 6.27\,s & 3{,}089 & 11.5\,s & \textbf{5{,}674} & $-2.2$ $[-11.7, +6.7]$ \\
+  \sys{Hybrid}  & \textbf{66} & \textbf{51} & 77.3\% & \textbf{25.8\%} & 6.23\,s & 3{,}233 & \textbf{11.0\,s} & 5{,}705 & --- \\
+  \sys{Gated}   & 62 & 49 & 79.0\% & 30.3\% & 8.31\,s & 4{,}575 & 15.3\,s & 8{,}403 & $-2.2$ $[-7.7, +3.3]$ \\
+  \sys{Always}  & 64 & \textbf{51} & \textbf{79.7\%} & 28.1\% & 11.89\,s & 6{,}179 & 21.0\,s & 10{,}904 & $\phantom{-}0.0$ $[-8.8, +8.9]$ \\
+  \midrule
+  \multicolumn{10}{l}{\emph{Test (one unanswerable question, refused only by \sys{Dense} and \sys{Keyword})}} \\
+  \sys{Dense}   & 56 & 44 & 78.6\% & 37.1\% & 5.89\,s & 3{,}094 & 12.0\,s & 6{,}329 & $-3.3$ $[-12.4, +5.6]$ \\
+  \sys{Keyword} & 58 & 46 & 79.3\% & 34.8\% & \textbf{5.75\,s} & \textbf{3{,}083} & \textbf{11.2\,s} & \textbf{6{,}032} & $-1.1$ $[-11.1, +7.9]$ \\
+  \sys{Hybrid}  & 59 & 48 & 81.4\% & 33.7\% & 6.19\,s & 3{,}295 & 11.6\,s & 6{,}178 & --- \\
+  \sys{Gated}   & 59 & 50 & 84.7\% & 33.7\% & 7.57\,s & 4{,}282 & 13.6\,s & 7{,}708 & $+2.2$ $[-2.2, +6.7]$ \\
+  \sys{Always}  & \textbf{61} & \textbf{52} & \textbf{85.2\%} & \textbf{31.5\%} & 10.34\,s & 6{,}206 & 17.9\,s & 10{,}741 & $+4.4$ $[\phantom{+}0.0, +9.8]$ \\
+  \midrule
+  \multicolumn{10}{l}{\emph{Val + test pooled (180 questions): correct, including refused unanswerable questions}} \\
+  \multicolumn{10}{l}{\quad \sys{Dense} 90, \sys{Keyword} 97, \sys{Hybrid} 100, \sys{Gated} 100 ($0.0$ $[-3.3, +3.3]$; 5 gained / 5 lost), \sys{Always} 104 ($+2.2$ $[-2.8, +7.8]$; 13 / 9)} \\
+  \bottomrule
+  \end{tabular}}
+  \caption{Held-out end-to-end results (all with one citation retry). Precision =
+  correct / answered. Per-correct cost = mean per question $\times$ 90 / correct.
+  $\Delta$ is over all 90 questions, paired bootstrap.}
+  \label{tab:e2e}
+  \end{table}
+  
+  Table~\ref{tab:e2e} is the main result. On neither held-out split is any system
+  significantly better than \sys{Hybrid} on correct answers. The gate's sign flips
+  between splits: on val \sys{Gated} gets 2 fewer right than \sys{Hybrid} (2
+  gained, 4 lost), on test 2 more (3 gained, 1 lost), and pooled over all 180
+  held-out questions the two are exactly tied at 100 correct. \sys{Always} is the
+  only system ahead on both splits (val $0.0$, test $+4.4$, pooled $+2.2$ points),
+  but its interval includes zero and it costs 1.7--1.9$\times$ hybrid's latency and
+  nearly twice the tokens per question. Expansion raises precision slightly
+  (answers that pass the checker are correct 79--85\% of the time vs 77--81\% for
+  \sys{Hybrid}) but not the number of correct answers enough to matter. Per correct
+  answer, the single-pass systems are cheapest (11.0--12.0\,s); \sys{Gated} costs
+  13.6--15.3\,s and \sys{Always} 17.9--21.0\,s. The dev answer gain of the gate
+  (213 vs 203 answered, $p=0.052$) did not replicate.
+  
+  Why did better rankings (on val) not become better answers? All eight val outcome
+  differences between \sys{Gated} and \sys{Hybrid} are on gate-fired questions,
+  and on none did expansion hurt search: six had the same gold documents in the
+  prompt at equal nDCG (five with the identical document set, passages reordered or
+  swapped), one had better search for \sys{Gated} yet the model refused, and one
+  had no gold document in either prompt. The differences come from the 4B generator
+  reacting to which passages it sees and in what order; three of \sys{Gated}'s six
+  losses failed the quote check even after the retry. Consistent with this, a
+  \emph{random} gate at the same rate does as well or better on correct answers in
+  89\% of draws on val and 46\% on test, and on val the inverse gate (expand only
+  when the searches agree) would have scored 53 correct: answer outcomes under
+  expansion behave like noise around a fixed mean, not like a signal the gate can
+  select.
+  
+  On dev, where all five systems ran (dense and hybrid also without retry), the
+  answer rates were \sys{Dense} 57.1\% (no retry), \sys{Hybrid} 65.5\%,
+  \sys{Gated} 68.7\% and \sys{Always} 70.3\%; correctness on dev is graded only for
+  the earlier Llama-gated system (145 of 203 answers correct, 71.4\%).
+  
+  \subsection{H4: Refusals}
+  \begin{table}[t]
+  \centering\small
+  \begin{tabular}{lrrrrr}
+  \toprule
+  False-refusal reason (val, answerable) & \sys{Dense} & \sys{Keyword} & \sys{Hybrid} & \sys{Gated} & \sys{Always} \\
+  \midrule
+  Model said ``insufficient evidence'' & 23 & 17 & 13 & 13 & 13 \\
+  Quote not found in cited source & 3 & 5 & 7 & 11 & 9 \\
+  Invalid quote / format / markers & 3 & 5 & 3 & 3 & 3 \\
+  \midrule
+  Total & 29 & 27 & 23 & 27 & 25 \\
+  \quad of which gold document was in the prompt & 25 & 23 & 22 & 25 & 23 \\
+  \bottomrule
+  \end{tabular}
+  \caption{Why answerable val questions were refused.}
+  \label{tab:refusals}
+  \end{table}
+  
+  All 18 unanswerable dev questions and the unanswerable val question are refused
+  by every system. The unanswerable test question (exact Azure Marketplace metering
+  dimensions and rounding policy) was refused only by \sys{Dense} and
+  \sys{Keyword}; the three hybrid-based systems answered it with dimension names
+  from a related document and only a partial hedge (``the rounding policy is not
+  explicitly stated''), which our scoring counts as wrong. Meanwhile 26--37\% of
+  answerable questions are refused on val and test, and in 79--96\% of those
+  refusals the gold document was in the prompt (Table~\ref{tab:refusals}; test
+  79--90\%). Better retrieval mainly removes
+  ``insufficient evidence'' refusals (23 for \sys{Dense} vs 13 for the three hybrid
+  systems); what remains is mostly the generator failing to produce a verbatim
+  quote. The one quotes-only retry recovers some of these (6 of 14 retries for
+  \sys{Hybrid} on val), but a second full attempt on every refusal did not pay off
+  on dev: it recovered one correct answer out of 68 refusals at $+1.3$\,s and
+  $+645$ tokens per question. H4 is therefore only half supported: refusing
+  unanswerable questions mostly works (all 18 on dev, but only 7 of 10
+  system--question pairs on val and test), but false refusals are not low.
+  
+  \subsection{H3: Verified-answer cache}
+  \begin{table}[t]
+  \centering\small
+  \begin{tabular}{lcc}
+  \toprule
+  Cache configuration (47 dev seeds) & Paraphrases served (of 23) & Near-misses wrongly served (of 24) \\
+  \midrule
+  Similarity $\ge 0.80$ only & 23 & 15 \\
+  + source and key-term checks & 22 & 12 \\
+  + Qwen same-question judge (default) & \textbf{22} & \textbf{0} \\
+  Judge without key-term check & 23 & 0 \\
+  Llama~3.2~3B as judge & 0 & 0 \\
+  \bottomrule
+  \end{tabular}
+  \caption{Cache safety. With gold answers stored instead of generated ones, 24/25
+  paraphrases got the right answer and 0/25 near-misses were served.}
+  \label{tab:cache}
+  \end{table}
+  
+  \begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+  \begin{axis}[width=0.62\linewidth, height=4.4cm,
+    xlabel={Share of questions that repeat a cached one}, ylabel={Cost vs.\ no cache},
+    xmin=0, xmax=0.5, ymin=0.5, ymax=1.1,
+    xticklabel={\pgfmathparse{\tick*100}\pgfmathprintnumber{\pgfmathresult}\%},
+    yticklabel={\pgfmathparse{\tick*100}\pgfmathprintnumber{\pgfmathresult}\%},
+    legend pos=south west, legend style={font=\scriptsize}, tick label style={font=\scriptsize},
+    label style={font=\small}, grid=major, grid style={gray!20}]
+  \addplot[thick, blue, domain=0:0.5, samples=2] {(8.712-7.952*x)/8.314};
+  \addlegendentry{latency}
+  \addplot[thick, red, dashed, domain=0:0.5, samples=2] {(4841-4376*x)/4575};
+  \addlegendentry{LLM tokens}
+  \addplot[gray, domain=0:0.5, samples=2] {1};
+  \end{axis}
+  \end{tikzpicture}
+  \caption{Expected cost per question with the cache, relative to \sys{Gated}
+  without it (val costs; cache overhead and 22/23 hit rate measured on dev).
+  Worst case: every lookup calls the judge (0.36\,s, 266 tokens). Break-even is at
+  about 5\% repeats for latency and 6\% for tokens.}
+  \label{fig:breakeven}
+  \end{figure}
+  
+  The cache is safe with the judge and not without it (Table~\ref{tab:cache}):
+  similarity alone served 15 of 24 near-miss questions an answer to a different
+  question; the same-question judge cut that to zero while still serving 22 of 23
+  paraphrases. A hit costs about 0.4\,s and 266 tokens instead of a full run
+  ($\sim$8\,s, 4{,}575 tokens), so the cache pays for itself once about 5--6\% of
+  traffic repeats (Figure~\ref{fig:breakeven}); at 30\% repeats it cuts mean
+  latency and tokens by about a quarter. The cache does not improve correctness: it
+  repeats whatever was stored, and 15 of the 22 served answers were correct (68\%),
+  the same rate as fresh answers (71\%). H3 is partly supported; it was measured on
+  dev-seeded paraphrases, not on live held-out traffic.
+  
+  %-------------------------------------------------------------------------------
+  \section{What did we discover? Were the hypotheses supported?}
+  \textbf{H1: supported.} Hybrid search is the best single-pass retriever on every
+  split at about 1\,ms extra; its margin over dense search is significant on all
+  three splits and over keyword search on dev and test. Better search also turned
+  into more correct answers, though not significantly: pooled over val and test,
+  \sys{Hybrid} gets 100 correct vs 97 for \sys{Keyword} and 90 for \sys{Dense}.
+  \textbf{H2: the cost claim holds, the quality claim does not.} The gate fires on
+  36--44\% of questions, those are the hard ones, and it reproduces always-on
+  LameR's ranking on every fired question at less than half the cost. But its search
+  gain held on dev and val and vanished on test, and it produced no more correct
+  answers than plain hybrid (pooled val + test: 100 vs 100). \textbf{H3: partly
+  supported.} The judge makes reuse safe and cheap, but the cache only saves cost;
+  it cannot fix a wrong stored answer. \textbf{H4: half supported.} Unanswerable
+  questions are almost always refused (one test question slipped through three
+  systems), but a quarter to a third of answerable ones are refused too.
+  
+  \textbf{The biggest surprise} was where quality is lost. 93--97\% of val prompts
+  already contain a gold document, so most errors happen after retrieval: refusals
+  with the right document in hand, and answers that cite the right topic but state
+  the wrong fact (a document about log retention gives 18 months instead of the
+  asked-about 90 days; Finance instead of the hiring manager and HR partner as
+  approver). Retrieval gains of the size we achieved wash out at the answer step,
+  and a dev-set gain that looked nearly significant ($p=0.052$) disappeared on
+  held-out data, flipping sign between val ($-2$) and test ($+2$). Running test
+  once, after freezing on dev and checking on val, is what exposed this; either
+  held-out split alone would have told a different story.
+  
+  \section{Main takeaways}
+  \begin{enumerate}\setlength\itemsep{1pt}
+  \item Cheap hybrid retrieval is a strong baseline; measure where failures happen
+  (gold document in the prompt?) before adding adaptive retrieval.
+  \item If you expand queries, gate them: disagreement-gated expansion matched
+  always-on LameR on every fired question at under half the cost---but check that
+  expansion helps at all on your data before paying for it.
+  \item Better rankings are not better answers; with a small generator, answer-step
+  variance swamps retrieval gains of a few nDCG points.
+  \item Answer caches need a same-question check, not a similarity threshold.
+  \item Report correctness, refusals and cost together, and confirm dev gains on
+  held-out data.
+  \end{enumerate}
+  
+  \section{What next? New questions}
+  Adapt the answer step, not only search: route refused-with-gold questions to a
+  larger generator or constrained JSON decoding. Learn a gate that predicts
+  ``will a second search change the \emph{answer}?'' rather than the ranking.
+  Multi-document questions need multi-hop retrieval or larger prompts (our
+  completeness Recall@5 is 0.50). A live cache needs invalidation on document
+  updates and per-user access control. Open questions: is retriever disagreement
+  a good difficulty signal for answers at all? Can a model learn to quote
+  correctly instead of being filtered afterwards?
+  
+  \section{Changes since the midterm}
+  We replaced the 100-question subset with the 490-question John-Final benchmark
+  and held-out val and test splits; doubled chunk size to 240 words and fixed
+  escaped corpus text; moved dense search to FAISS; dropped precision@k as an
+  answer-quality metric in favor of correctness, refusal and cost; switched the
+  expander to Qwen3-4B; and tightened the quote checker (v5 with one retry). The
+  midterm's H2 gain on the small subset did not reproduce; we report that.
+  \TODO{List each midterm reviewer comment and the change made.}
+  
+  \section*{Contributions}
+  \TODO{Team contributions.}
+  
+  \bibliographystyle{plainnat}
+  \begin{thebibliography}{99}\small
+  \bibitem[Asai et~al.(2024)]{asai2024selfrag} Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi. 2024. Self-RAG: Learning to retrieve, generate, and critique through self-reflection. In \emph{ICLR}.
+  \bibitem[Bang(2023)]{bang2023gptcache} Fu Bang. 2023. GPTCache: An open-source semantic cache for LLM applications enabling faster answers and cost savings. In \emph{Proc.\ NLP-OSS Workshop}.
+  \bibitem[Cormack et~al.(2009)]{cormack2009rrf} Gordon V.~Cormack, Charles L.~A. Clarke, and Stefan B\"uttcher. 2009. Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. In \emph{SIGIR}.
+  \bibitem[Gao et~al.(2023)]{gao2023hyde} Luyu Gao, Xueguang Ma, Jimmy Lin, and Jamie Callan. 2023. Precise zero-shot dense retrieval without relevance labels. In \emph{ACL}.
+  \bibitem[Jeong et~al.(2024)]{jeong2024adaptive} Soyeong Jeong, Jinheon Baek, Sukmin Cho, Sung Ju Hwang, and Jong C.~Park. 2024. Adaptive-RAG: Learning to adapt retrieval-augmented large language models through question complexity. In \emph{NAACL}.
+  \bibitem[Johnson et~al.(2019)]{johnson2019faiss} Jeff Johnson, Matthijs Douze, and Herv\'e J\'egou. 2019. Billion-scale similarity search with GPUs. \emph{IEEE Transactions on Big Data}.
+  \bibitem[Kamath et~al.(2020)]{kamath2020selective} Amita Kamath, Robin Jia, and Percy Liang. 2020. Selective question answering under domain shift. In \emph{ACL}.
+  \bibitem[Lewis et~al.(2020)]{lewis2020rag} Patrick Lewis et~al. 2020. Retrieval-augmented generation for knowledge-intensive NLP tasks. In \emph{NeurIPS}.
+  \bibitem[L\`u(2024)]{lu2024bm25s} Xing Han L\`u. 2024. BM25S: Orders of magnitude faster lexical search via eager sparse scoring. arXiv:2407.03618.
+  \bibitem[Onyx(2025)]{onyx2025bench} Onyx. 2025. EnterpriseRAG-Bench v1.0.0. \TODO{confirm citation and URL}.
+  \bibitem[Qwen Team(2025)]{qwen2025qwen3} Qwen Team. 2025. Qwen3 technical report. arXiv:2505.09388.
+  \bibitem[Shen et~al.(2023)]{shen2023lamer} Tao Shen, Guodong Long, Xiubo Geng, Chongyang Tao, Tianyi Zhou, and Daxin Jiang. 2023. Large language models are strong zero-shot retriever. arXiv:2304.14233.
+  \bibitem[Wang et~al.(2023)]{wang2023query2doc} Liang Wang, Nan Yang, and Furu Wei. 2023. Query2doc: Query expansion with large language models. In \emph{EMNLP}.
+  \bibitem[Zhang et~al.(2025)]{zhang2025qwen3emb} Yanzhao Zhang et~al. 2025. Qwen3 Embedding: Advancing text embedding and reranking through foundation models. arXiv:2506.05176.
+  \end{thebibliography}
+  
+  \end{document}

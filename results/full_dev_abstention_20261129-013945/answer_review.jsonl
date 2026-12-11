@@ -1,0 +1,206 @@
+{"sha256": "481330e6ab834f9c699fd1bd496bcb67024c57aaaea8bb9870fed50607b9e6c7", "question_id": "qst_0004", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "8db237694bb415c60586a54a9240188378a22de4d15be3ee2bf4b638c926bdfa", "question_id": "qst_0005", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "9a4afa2b14054722e78e9ac6a90555647c405faeb15cb120ec0aadd2998c5d0f", "question_id": "qst_0007", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "d5deac0f483faf5d36c2f47ca96bb84f54f8433724a815abe8651122cb2e34e3", "question_id": "qst_0009", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "7a3bc95dd6d2f7fb3c3c3a313a0abcba5ba1c48324111583172d2dd8017f3cf2", "question_id": "qst_0013", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "13003f91cb6cce5adfef9cd27a674527a55bd3876952dd470be7d38f0f4f6eec", "question_id": "qst_0014", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "38900c6cd2b7f890ec180c5db75a9ec245c0da5d4d577284f86d27b269157367", "question_id": "qst_0015", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "d9660cec92a8d7fbd7c764db0b828a21e7b264c41cff51e5601ea64e1eec32e7", "question_id": "qst_0022", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "1f425419e9b5933145b5c931443163c8bfa6d4902fbf409f6ca55cf861bf0057", "question_id": "qst_0024", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "0b747ff676d880e9be72c6915521c7468960a1b8581e70b5f437654081580a74", "question_id": "qst_0025", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "de9d6ba061c4ccd7a83752f4cee20536637972b66c77009143dbfa2cf48ec010", "question_id": "qst_0026", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "88d33bf6702252e934e105b1d5be6897ca661f049f9047956ea59aba2f8ef9ae", "question_id": "qst_0027", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "21d3c47530e6fddf0d96dd5118455d9a2035e1289cebf80452360d1b99d97ef4", "question_id": "qst_0029", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "c51ebce77c280cfc98d7f1c819803ed0d6bfaceb7f20a856e8ac8277180309b3", "question_id": "qst_0030", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "41724a1120eccf36f2bb2491305480a4b8ae23f332904a81bf90ee3430746bb2", "question_id": "qst_0031", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "023e750f75127dd54b1e2d3bef7ab85f9e6c71b96f5ef883872995da8a933648", "question_id": "qst_0032", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "eac0a5eab61765de0eaad2eaf6828024c2eb489fb5cf629310856e56e2c15d0a", "question_id": "qst_0033", "correct": false, "judge": "Codex qualitative reference review", "note": "Describes defaults instead of the customer's requested 400 days."}
+{"sha256": "0e9fd4d471c7e9b5d57f8bba612fffff13badb70cace88557b38d03e7f0d4912", "question_id": "qst_0037", "correct": false, "judge": "Codex qualitative reference review", "note": "Identifies gateway backpressure and thread exhaustion but omits hedged-retry amplification and the prefetch increase."}
+{"sha256": "a2cd35ca0cb10412226f7bca553d3493e1a82f6cfcdb8bc61f0e0ba9d4b46a59", "question_id": "qst_0038", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "220240180b2637b4dc08ae63982e06f39af8d2ddc120acda914e1d32ac5a03b3", "question_id": "qst_0041", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "ffe17aaa86abcc0b165f21afc4a981084434c748f84b0d72b7eff7fb47363d86", "question_id": "qst_0044", "correct": false, "judge": "Codex qualitative reference review", "note": "Adds a P3 commitment to the approved listing commitments."}
+{"sha256": "58b22e53b6282fa2ad56368cb5ba1beba484f01f5322f642513688c284a51115", "question_id": "qst_0046", "correct": false, "judge": "Codex qualitative reference review", "note": "Gives a calendar deadline instead of the proposed five-business-day turnaround."}
+{"sha256": "b9835ddb51c8429e697743a9821d5be4930ad891d22c1d478140eead40f621a3", "question_id": "qst_0050", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "0f874c37993f34834685835df02a6daeae545d9e4a71e58f7e559501b72dd247", "question_id": "qst_0051", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "0a4bd8464b30c725d3f17cbada636e505b2ee73a192e898a56f37c88774a5d3a", "question_id": "qst_0052", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "e882737f571896edb43b982ec96680b1333b2443c2d11fb716ef0d19841c6f09", "question_id": "qst_0054", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "a5c55dc139158c07757d66d7f1bafd1c98f4e91ad829f789a3e44da0d13d39a4", "question_id": "qst_0055", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "1638c3ce206e16df51319fa08978fc34f3677716cf186546bba067c7a4df1eb6", "question_id": "qst_0057", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "30e5681b14c8728d3d162395b8af248f6cf936bab452b8dd593c7c746db13539", "question_id": "qst_0059", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "77b37f86e67f383073642e782de9f30858c7c59f827a91c21c36a7a9f9260248", "question_id": "qst_0061", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "92458a053f60291ffcd553840b4f275339a48a8e00d4104723188e71dc13d355", "question_id": "qst_0063", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "60f708abe6a9e735a6dc4b749d7398bd8cdfe3aefddca94c18c276839b9d8c4e", "question_id": "qst_0067", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "5c0820c8d7ff21abf698d90e7d307c42159f5e6a802beb21dc9f7b45f99a8bbf", "question_id": "qst_0068", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "aa6d933159939b775eb899d1facae84b439e211ef82cd6a9e4c7225a6eba53e3", "question_id": "qst_0069", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "d96623c0957623bee8e9869d7bb1f6c01d44e01c7515a7f7987629969381e0d7", "question_id": "qst_0075", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "e53db0c2cd94d3b9863e755c1cb9416bb4b5a18315a9f79056411fa5490c29ed", "question_id": "qst_0077", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "c193edf62c8f1fd3adcac186e3d658d48e786fab6a209edc61648bcb0d54f953", "question_id": "qst_0080", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "72b26a5c7511c73455c4822c5188bfd8d115ac84e48be0cdfb79113b4b6140ab", "question_id": "qst_0082", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "56eaacde3fd201a559dc657876de7c57094890482bb42d4aee13d42be995f82f", "question_id": "qst_0083", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "6d8b904ed26549fb0a9e37ada73e0db5ba592d743983a598245534c55c468645", "question_id": "qst_0085", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "9702e7fe04b1177793512dd1a134054c76ddf727f2ec25ffcb2bc157c5b91997", "question_id": "qst_0087", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "6c5ea5be585d77475a51124220b60ebd2318d725f1b6eb34088087c12f741a6e", "question_id": "qst_0089", "correct": false, "judge": "Codex qualitative reference review", "note": "Aggressive mode also requires recent validator success, beyond warmup."}
+{"sha256": "7290478dcf1f7a1304d206c906add96b9984eb4e12a1e064ec880b370dbb749b", "question_id": "qst_0091", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "b62b7afc861b0c1c47e666c8384e7ebad91f1dfdbfb64fdcdbfd926374267a46", "question_id": "qst_0094", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "f1b308a7d26c0a4e53271567dddca8c4a4a5987541a3947b7af60ef3dbca95ea", "question_id": "qst_0095", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "ab6ae2f0b158d625dff682501d5fe378bfc6d1c359329b553f1bfe02e1007e98", "question_id": "qst_0096", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "786062bfb193c14392a5f84675887b00425f2628b0049b8c8f160830de2c01c0", "question_id": "qst_0101", "correct": false, "judge": "Codex qualitative reference review", "note": "Gives a general utilization range rather than the meeting's threshold of over about 65% of monthly reserved throughput."}
+{"sha256": "3a21b326fa52981fc92d47cc19d18bc2e0ac299b73e19e0565201b452a808550", "question_id": "qst_0103", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "1fbf839a1cacf6d85c480e0805dd1885186a22c4231c23b2ac113015a49d3cfa", "question_id": "qst_0104", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "e208042fe2430c545def7cf9440d254ad60f09394daa82be5fae686c4246fbaa", "question_id": "qst_0105", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "301f570283ac5d9267c824c28bc3d6efe388c99fe7572b20692fc60b02c6979c", "question_id": "qst_0106", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "d41dbafb4ddbbf75190780250b7c1aa6d0f9e2f12c353356c0bcf55072773606", "question_id": "qst_0107", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "10c4404210854ef20fe2195a389cce79d7421c7eacf8bd0d72ea55117d2d142b", "question_id": "qst_0108", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "dd4bd1aa83a59030cc85076b4a79b6b101616dde34469383bcab48252a473028", "question_id": "qst_0111", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "0f0d0a1af3c8c64c855704c615f1bbb793216de9e692d74273be02f65329d1be", "question_id": "qst_0113", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "1171bffe47ebfbe44137e98ef1cf0f0c7a3f70288af1aea081693ad19064acdd", "question_id": "qst_0114", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "41ef71ebc9fe7721c6db28e6e3bd97e547fabe38a6077b2c641306e77f811c9e", "question_id": "qst_0115", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "c0639e51bff2caa96b846a4431a49c11c8f2c56cdf4c4e3447922a3e366b110e", "question_id": "qst_0118", "correct": false, "judge": "Codex qualitative reference review", "note": "Omits workload sampling and controlled per-cluster replays across configurations, central to how the profiles are produced."}
+{"sha256": "977cf56febb0994b097c2dfdba4a11dfb716779d3cc421ea66c6aefa827e699d", "question_id": "qst_0119", "correct": false, "judge": "Codex qualitative reference review", "note": "Omits WAL fallback when only the in-memory buffer is full."}
+{"sha256": "c0209b786eb6cd460a7a8a663a0b652c1062ded448b2f6735cd21f0b45d1a50d", "question_id": "qst_0120", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "76073770b5f28a6ba1f967295b2c4a38b31856f5dfcfe910cd9f9b20b2aefbea", "question_id": "qst_0121", "correct": false, "judge": "Codex qualitative reference review", "note": "Wrong date for the benchmark."}
+{"sha256": "d374e4d0c02adeec90b5936237ce75d252299a4ed14ace3ab79c8f8bafcf1d6c", "question_id": "qst_0124", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "2fa6f61b2b452710357984440a445b04f13a3d8ef7cbb88c98264e1f794e0acd", "question_id": "qst_0125", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "64d1c3d6588196c61db85353278a1cf9a688d4465815d7f4f06dec402e535b8d", "question_id": "qst_0126", "correct": false, "judge": "Codex qualitative reference review", "note": "Gives 10\u201330 minutes instead of the 15\u201330 minutes for IronCrest."}
+{"sha256": "106ffdd58b4953684336ad00002093d82e9175cc6658046fa389d63eb6dc2a19", "question_id": "qst_0127", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "2c0d16871e295af27b83e91cf2498552280a6485114e3c09700d2f6a5423bf71", "question_id": "qst_0128", "correct": false, "judge": "Codex qualitative reference review", "note": "Gives the hours but omits the change-freeze exception."}
+{"sha256": "cf0d1d90435c4ce481c72b9192aa6f3fef7223108db9a2678f1d41ac2ce96ba3", "question_id": "qst_0131", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "106072576e2fbb11160f1a35ed527bb2e84b577762b81c80fe48e56c122556fe", "question_id": "qst_0133", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "90f983386e8eba37dfbf7b92b0c1f605015d57a5bd6ea5f1fa523643850be98c", "question_id": "qst_0137", "correct": false, "judge": "Codex qualitative reference review", "note": "Wrong handle-time target; omits the under-two-minute triage target."}
+{"sha256": "81374163b81189fa241134995d76eb1a11cfa450a4ec63ac0e69a36f847526e7", "question_id": "qst_0140", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "bdf385f20e552b5794f2e012831dc20a84a6286b34cfa7104a59fbf3c37cd0b4", "question_id": "qst_0141", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "79adff2b25975e2cabcf7cc5e6e81004d327653c778fa5a710747662f2604e3d", "question_id": "qst_0146", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "2868824fea86c62000aebb04b0154bdeb1d0cf14d28f9aecac4daf1400d8b7eb", "question_id": "qst_0149", "correct": false, "judge": "Codex qualitative reference review", "note": "Gives April 6 instead of April 7."}
+{"sha256": "607db525979ef2042357b449d1c36614b8e1e71a47f5e53cb7cc2e9f08ea3be8", "question_id": "qst_0153", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "5ad1472e06d7b924166784b5c85993b99173ef8264a092a0a2623c866e270f57", "question_id": "qst_0154", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "c99d4d959637ae901292340025b3d9b6189e49cd6f7cfa3677c38a9fba4b7ec9", "question_id": "qst_0156", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "43e57e700e35aee44abe30abf33f43f4af221045a91771b144ef4876f095ae9f", "question_id": "qst_0157", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "1dd4a6dbf270698c1b7911b7692f7cb64435062bb969a482eab0ba5ce4a1bef1", "question_id": "qst_0160", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "d823b7941bf2436cdd9d510577cb0c684b449e8dc17d54703ba32d2ff69d5881", "question_id": "qst_0161", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "de411a9cf45c80f6d87b29990dc62ad544249c637c72d1fe0347ba13eccf70c4", "question_id": "qst_0162", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "ad248ba8f5dc66439681c6fb05fa6ee9ea3582a0073806db66916ed03b713fbc", "question_id": "qst_0163", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "1d74d5dc84ab40f69bcc29fbaae993e5b48290f49329fadbeebb1cd7fd040bb0", "question_id": "qst_0172", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "da914d954a3ea4ba421766ea07a9989536d3a0c5f766df1269fcba25a0fc01c2", "question_id": "qst_0174", "correct": false, "judge": "Codex qualitative reference review", "note": "Lists the fields of a different ledger."}
+{"sha256": "be4e3e0a39efa059100ef5f7de02b774b72d1bc6246675a0136793add9204504", "question_id": "qst_0175", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "19843a1b97c4206ba5966bbffb415bdcb3ae1bb01c8e38ef74738df56901d191", "question_id": "qst_0177", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "a556270091ab7676da7ba1c1f273487c202b4b6ddff54a01433715f6eb643ccb", "question_id": "qst_0180", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "38c520145f56cba75d0bda11981622201c565cab5c36dfa871877139e67407ed", "question_id": "qst_0181", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "6f961373345ecaffddd8a00ddf8fb68cd7372a3426a0448951c8692999d5f0d2", "question_id": "qst_0184", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "c139868a14f133cc17fbae48b83ca49346c27a0821637bee0c34e1980b9e8c36", "question_id": "qst_0185", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "f501d88626c9de396056922868613b472a8f989a2c15af5f38459d6a5ee11e8b", "question_id": "qst_0186", "correct": false, "judge": "Codex qualitative reference review", "note": "Adds an unsupported ten-minute Redis expiration to a question explicitly asking for retention times."}
+{"sha256": "d5e0af0eaeeb3292098e2a51597e9ff6e97030f93c9d2334a73ff7f239fa863b", "question_id": "qst_0188", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "4085f168740c19022840b58daaa6160d7f0fbb5d67cb2f49ad44b7a82d2a0256", "question_id": "qst_0193", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "81aba5c477457e39d1990cb08eda976447535cf8ab26fe28c0569efa5abccc9e", "question_id": "qst_0194", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "204c9c791f2a406c3e48ab9314d2a3b78bff709632ddb04d7e90114919ea9dea", "question_id": "qst_0197", "correct": false, "judge": "Codex qualitative reference review", "note": "Skips the reversible hotfix step and how to validate restoration."}
+{"sha256": "8319824e6fc61bdfedc8db7b272dfa0c496fba88293919ab1ad801cf3441315f", "question_id": "qst_0198", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "da586c4c4134485584cf27aca21c2c572425a5119dc3790a75e6a439573efb54", "question_id": "qst_0199", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "1505cb9aa6b3f698c037a950cd689a9225fc21080adb24da1c615011af0d4a48", "question_id": "qst_0200", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "fcf72d60c2a087fc90c015aca0f2ee547193bf49445fa8ef636c3216611ec293", "question_id": "qst_0204", "correct": false, "judge": "Codex qualitative reference review", "note": "Adds a required four-week dedicated trial from a different customer and omits concrete immediate handoffs."}
+{"sha256": "3a49b29aca79d39f54ebe61465241e5cb3cb8fb8af068694005a662673f1cecc", "question_id": "qst_0216", "correct": false, "judge": "Codex qualitative reference review", "note": "Gives the wrong update cadence and shortening conditions."}
+{"sha256": "9fe4c8eee43cf552411460d5d5daa6eaf0b2babfadcc6a73eea370c5d4201600", "question_id": "qst_0218", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "1ba7b3742be83eec0e98a2c591fb92898e3f3c72eda8fd3a17279b02edeb81c2", "question_id": "qst_0219", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "f12cace79834da745f0425dae83cbaad83fe699c3e99af3228b2f300c5063261", "question_id": "qst_0222", "correct": false, "judge": "Codex qualitative reference review", "note": "Directs the reader to a different page and section."}
+{"sha256": "2d1f95e5ed45b6b06cbcaa93f259449c78bed1a2c3056cb99313a3519ef5bda6", "question_id": "qst_0228", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "d0439bd0570eeea5b1c05209a853cbaaa8e4df907cb4d6356a37b93f3faad2bf", "question_id": "qst_0230", "correct": false, "judge": "Codex qualitative reference review", "note": "Substitutes a resume offset for the explicit client acknowledgement that fences tool side effects."}
+{"sha256": "88ae6f2c74777459fb5cdd77ce6aa3e69b0f7009f7a5d7f36ee089ce582995d3", "question_id": "qst_0231", "correct": false, "judge": "Codex qualitative reference review", "note": "Uses generic product retention and exports instead of the customer-specific commitment."}
+{"sha256": "b8faf0436979051608b30bd22b7d167df552969f04c913e10da24c6ddf7bfb44", "question_id": "qst_0239", "correct": false, "judge": "Codex qualitative reference review", "note": "Imports the SCIM prerequisite from a different account."}
+{"sha256": "6ed40509347e7dcc978a6faa28b8423bdd0f93d5dcf7738c06615e978003b5f9", "question_id": "qst_0240", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "e3d2e52f10010cb56211ca8108f72280bf2cbfbba291e59e59f1b23b16c91799", "question_id": "qst_0244", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "5a56b364aca09d323012e17e430d6c0f15b5c5b49a22f957590c1e1c41430a56", "question_id": "qst_0250", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "7f4c3fd3c8135e354c3381f8e817dc4861bf7a54b0b47087ed7181c7e3f310f9", "question_id": "qst_0253", "correct": false, "judge": "Codex qualitative reference review", "note": "Both concurrency and p95 target are incorrect."}
+{"sha256": "9b58c81bcbcffbcc6c41a2a0b4e3177a013fd7eec7f2c2d3f779ed4a57d17f04", "question_id": "qst_0254", "correct": false, "judge": "Codex qualitative reference review", "note": "Omits the requested account identity and combines its needs with other requirements."}
+{"sha256": "d2c53f442823a0cf39c19eaf0f96803c48026407772cb58434bf7550ad4bc93b", "question_id": "qst_0256", "correct": false, "judge": "Codex qualitative reference review", "note": "Describes a different mitigation and omits the tokenizer-family check."}
+{"sha256": "57db640388560cfbce43274c8ce00af4c32012bd6adf72842242f180a51a4a6c", "question_id": "qst_0257", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "add000e8149607587cd47ee7d5539a394196fc4b2b67ed65e0ecc651699a6b0d", "question_id": "qst_0260", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "6bf5a5441930a0b06d0b759a130d4160c008ac85244ab6e2f40095a7fb2bc586", "question_id": "qst_0261", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "5f9f11a6dac0546124be9592721aec6ab4305e94e296f7f27311aeeb71ad87c6", "question_id": "qst_0263", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "bcce0bb1ef93ed5538e728d8c7845447777ae62d6442df4958476caca99b3009", "question_id": "qst_0264", "correct": false, "judge": "Codex qualitative reference review", "note": "Gives the time but omits the requested packet location or an identifiable folder."}
+{"sha256": "fc5fa9ff2f44208ce4a94d7e0bf4721de096e6a044b8b4bde90b629dc2f5ff73", "question_id": "qst_0272", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "d4116446bb2add02c30ac3fa3fd06940e11cfac93cf37f0d96eba1a274bb6fe4", "question_id": "qst_0275", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "c9bc9d186ec292741a131858be932cc1998c93b641a77217ce1eb04a1f4e7cf8", "question_id": "qst_0277", "correct": false, "judge": "Codex qualitative reference review", "note": "Reports the earlier streaming threshold instead of the evaluation target."}
+{"sha256": "2ffb44cd0140931e9eaeb82c74ebfaeec275da8c8c3095047e15f6ce3f3a82aa", "question_id": "qst_0278", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "fd196ec871b271410647a5667e2ad0ac2d017611b258c64baf83db6cac4e7fa1", "question_id": "qst_0282", "correct": false, "judge": "Codex qualitative reference review", "note": "Describes a different incident instead of the missing pinned-session exemption from rate shedding."}
+{"sha256": "e9efe7e9bb0c205b8c0c8ec6ed0c8de104ac5cd497efc0d0fb188f072e87ed2a", "question_id": "qst_0283", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "aa1339760397379b64f231a24ef1e38063f3e007d7193d05ff0b66b4298d0751", "question_id": "qst_0284", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "2edeb0541ff19ff460ce77d06ce02fd792fde0e8d4723c24c18f1959f4172f45", "question_id": "qst_0286", "correct": false, "judge": "Codex qualitative reference review", "note": "Gives 180 ms instead of 80 ms."}
+{"sha256": "5136d0d928b2c97601117ef2a7e0dbdf7ee8969f909b60d454f3a74a0cdb0714", "question_id": "qst_0295", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "267801fcbb98a5a3ccfb3aa3298a6676ca97df640099af15555b15eaee8da92b", "question_id": "qst_0301", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "9f990648f3d03a12d6c46c5504d40d73fdf4b4a39251f9a6928aea836ad26a10", "question_id": "qst_0302", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "e23596bd15395c223d5505418f11f1b9e791022297cf7cfcd088cebb8f36f637", "question_id": "qst_0304", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "e2b877f01426465a55c830324140147b390822dd5d76b20bc5449b6d4bedd51a", "question_id": "qst_0305", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "25fac0744b745c4ea0f03d24b045b1d104d407bc8a0f2415e3e8261359267a49", "question_id": "qst_0308", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "5763c2447c133e880c11ad350c8631604f10c1ac9ab95fb67a8f52a7d4230006", "question_id": "qst_0309", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "a64b447929e595e0a63b5c755087e222cfb3a65c471930f833e70488f5c494be", "question_id": "qst_0311", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "9383257ef7e62d7d53e2e968ad4a88ca7a0486ec4331b99460466dfa3adadaaf", "question_id": "qst_0312", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "538569865f43b5fab83c87d9ab70c6c0eebbcadae466d671ce03cdab3767e53f", "question_id": "qst_0313", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "744327b1e6993dee137aebfe47035ff3ebad3c89526e0cceb488e89d54d0495c", "question_id": "qst_0316", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "71b2d891e8491dd89ea3c46a507b3fb1a3d0f59a6f58139d472decd835402f7d", "question_id": "qst_0317", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "83af430829da268f690b95db79133aca0a1c67506bc973634f0a5de80afd98d0", "question_id": "qst_0318", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "d45225bf494ba41e9c03e1acda71dc06207c9c63bf6669cc39cb42fd1b55e6e2", "question_id": "qst_0321", "correct": false, "judge": "Codex qualitative reference review", "note": "Adds a conditional 2% rollout from another source and misstates the full-sample trigger."}
+{"sha256": "76447d7acaded2e53e51af89510de97df288fd1178e66de128db7f1d58669de2", "question_id": "qst_0322", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "f5ed36894b46ba31f1e0c6895938aad1b26a4ce9ca304a3773a03349abf67daf", "question_id": "qst_0323", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "fd3cbdfb021ece32da6b610730642c77bdad88297958fa83e225721dd2da4923", "question_id": "qst_0324", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "4a24e6eeb2d22faeaa34432997ea830282e4b2ed791cb8a11ede191bf333eb9c", "question_id": "qst_0328", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "2199f1ad5d81cd5e0f7dc52678e863dee0fca5903e89e68da0270fd887204e6e", "question_id": "qst_0329", "correct": false, "judge": "Codex qualitative reference review", "note": "Collapses two different latency targets into one."}
+{"sha256": "86174bac43186d57813225573d9c76f930e122614695c482a7a126d759e5e307", "question_id": "qst_0333", "correct": false, "judge": "Codex qualitative reference review", "note": "Substitutes a separate pilot date for the promised Friday."}
+{"sha256": "101bc0a06cdddb1672d78c0d75470063848d2aaabc8e308cf42961b5deca3f4d", "question_id": "qst_0334", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "5e25c781a5235067a50387f62b2cc8897423a0abc7b73df4ea67753ea31b0f97", "question_id": "qst_0335", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "9158e03bc2ff58abe731caf2239013e7f2e43ca02011edc96bcbfbb246cf97a8", "question_id": "qst_0336", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "1340d5de34ee1a7a5aba745f6a610f0f05292e257e5b0dd59a6030fcdf40692b", "question_id": "qst_0339", "correct": false, "judge": "Codex qualitative reference review", "note": "The requested label is warn; the answer names Sev2 without establishing the mapping, even though the appended quote gives the correct level."}
+{"sha256": "1fc5a33f335d1e31f28a21df8bb5c6465ee97f9860e2aa07f6d069d74e7965ea", "question_id": "qst_0345", "correct": false, "judge": "Codex qualitative reference review", "note": "Omits required security evidence and the controlled sharing process, telling the reader to share a DPA attachment."}
+{"sha256": "0183f167079858ed3796af65ade45ce6ef552d821bb928c9d0f3956014f1c062", "question_id": "qst_0348", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "01f1dfe499cab020928291329403c0d80346600b306c859632216bdec3b066e5", "question_id": "qst_0350", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "308ccad5923c77d0422124c563a0fb724eae9df387c4d8fccb12b9b6c1005949", "question_id": "qst_0354", "correct": false, "judge": "Codex qualitative reference review", "note": "Omits ledger approvals and gives the wrong credit approval policy."}
+{"sha256": "e9f275420f73ef4e56f8d8b4498d642bc727d13a7ee0c00d8766ee75b9e0c96c", "question_id": "qst_0359", "correct": false, "judge": "Codex qualitative reference review", "note": "Omits all requested subcodes and the discrepancy with PM requirements."}
+{"sha256": "30e09e41dc18ca5569433ed6d0fa36ae96b6b2e9bc3ae71fc0f6feaac1b14e52", "question_id": "qst_0360", "correct": false, "judge": "Codex qualitative reference review", "note": "Incorrectly says per-install activation and TTFS remain measurable when the tagging signal is missing."}
+{"sha256": "f7148ccb403a8e5af586592ced709f8a70dd7c564967b8fa5571cbfd29f5b401", "question_id": "qst_0361", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "d06720759a25e7e31aa461fb87abd7351afc52c09f6c8bf263e430f2e10e499c", "question_id": "qst_0367", "correct": false, "judge": "Codex qualitative reference review", "note": "Escalation thresholds, enterprise update cadence, and credit approvals contradict the reference."}
+{"sha256": "14999941bfbebceb7226a98124ccd7cd21f3ce1064491711619c04e005fb20a5", "question_id": "qst_0365", "correct": false, "judge": "Codex qualitative reference review", "note": "Uses an observed regression as the abort threshold and omits the tier SLOs."}
+{"sha256": "391aa6415149d751f57ea1b9c91e378f97f3c008f531d2fdd0e3cf7ee1d88921", "question_id": "qst_0368", "correct": false, "judge": "Codex qualitative reference review", "note": "Inverts the 10% rollback condition into a requirement for enabling v2."}
+{"sha256": "3840a05f834a7689ed5df6bd071dc2c4715000fa80b8dc80f1849676c3fa8d66", "question_id": "qst_0372", "correct": false, "judge": "Codex qualitative reference review", "note": "Describes the status and top-level code but leaves out the required subcode and details of the canonical error envelope."}
+{"sha256": "2edeb4e4270c7664771e2468e8d200879220be4804afddf921565d3bb8c0e8dc", "question_id": "qst_0376", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "30d1352cca979da1f21acbf217649b386bf1b05e8506002ec9bde7b215664f29", "question_id": "qst_0377", "correct": false, "judge": "Codex qualitative reference review", "note": "Omits dashboard recovery and the immediately available backup mode."}
+{"sha256": "43adc2360aec88d2d0a27e93dc80a409e4c625e82a90cfe8543f2793325bbec8", "question_id": "qst_0380", "correct": false, "judge": "Codex qualitative reference review", "note": "Gives the wrong standardized header and omits its field format."}
+{"sha256": "7d1b787e7fb1db9cae34195c8edb76cc1753a051f2ce45b9b67e34fb7a2d1d1c", "question_id": "qst_0382", "correct": false, "judge": "Codex qualitative reference review", "note": "Adds an unrelated shard-7 consumer restart to the incident mitigation."}
+{"sha256": "7beb5a39ad3ddeab6a225a27c7bfbf5644fd197c01b264f4f338d856589d4ce2", "question_id": "qst_0383", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "e22a85ff67100a09f95b59115a4ce0417e186da3c762d08d2e9d1ff3ccaebc73", "question_id": "qst_0386", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "4ef63dbb9d7d4144d361e361969a4b8553746818f14a3ca227264b2e0c3f85f6", "question_id": "qst_0387", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "f12668b23f56b59a68b4346d9093da65e8609e01af0e8bacab6f6f121385733b", "question_id": "qst_0388", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "4aef81909e3f9d26acdcdb255d7cb4a6c9ff37fff668829cc588f03a4049f487", "question_id": "qst_0389", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "0d2fed89e85387e5ec67f59b2dce3b1320231bedb8b128e37ab6b228db505c50", "question_id": "qst_0390", "correct": false, "judge": "Codex qualitative reference review", "note": "Omits the metrics window and the per-tenant error counts and timestamps from the requested RCA capture."}
+{"sha256": "094912ae7e0977c87174ed57a22433386d347d19e61942ebb23d3ab30299d9fc", "question_id": "qst_0391", "correct": false, "judge": "Codex qualitative reference review", "note": "Gives a different mitigation in place of the TTL rollback, proxy restart and traffic shaping."}
+{"sha256": "72baf93b5fa578bd0155f944b5cf82adaaf9c9aff17fb2de993fe4966de22ac2", "question_id": "qst_0392", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "7a4d1b3e9dd5253ace4a0321488d33d1d2c6db7b7f780452c47c35034d82e50a", "question_id": "qst_0393", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "8e100dc60fa05158eaeb8d59ef17d97fc50e9bf5fded20f99f4cb782033e9ec7", "question_id": "qst_0396", "correct": false, "judge": "Codex qualitative reference review", "note": "Gives the bypass but omits the other immediate mitigation, flushing the affected organization's legacy cache."}
+{"sha256": "2f07f98bebc3e89b52bfcc496355adea47d0d8597cc148cfd578081fbd7395d2", "question_id": "qst_0398", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "25a8ac346002d06bf7e8b5b3f8136b5056a34796cc9f110ae81decb4244fd9b0", "question_id": "qst_0399", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "039747d8b6e6ecea3e913f9deaf291c4052d98ce14d13d6049c5d9580e56dc5e", "question_id": "qst_0403", "correct": false, "judge": "Codex qualitative reference review", "note": "Leaves both the checkpoint cadence and TTL unanswered."}
+{"sha256": "dc9e6b575bd6be6d016d460b23012ef69b9073336f9721bc8a0f9a30ad5df3ae", "question_id": "qst_0405", "correct": false, "judge": "Codex qualitative reference review", "note": "Lists a different telemetry schema."}
+{"sha256": "1da4ed576daf3834e12affc8fad9640c0757803ec7fc25a88197ef5c763e56f6", "question_id": "qst_0406", "correct": false, "judge": "Codex qualitative reference review", "note": "Describes a different tracing incident."}
+{"sha256": "84b3f78a1602e5c8f63b49ee36d1e47c2c196ed5dca40cd1c2643befd84b92f2", "question_id": "qst_0410", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "d14860b897d2123984de1aae078507c60c8bab20c19d4a01d5a0ab72bce57e05", "question_id": "qst_0411", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "b3d7ad0e5b7a507378f5ff28fe3b3346f39ff76998fc8b63bdcdd5287ae867c6", "question_id": "qst_0414", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "c7d601273e8572d968632bdb17f3cd043b73825fa5b2525d00f4e4680868560f", "question_id": "qst_0417", "correct": false, "judge": "Codex qualitative reference review", "note": "Identifies a key-management preference without naming the recommended signing tool or mode."}
+{"sha256": "d3882b3882bcf78ab923695bbba415948d1dc0153a45a0669f52190c2f2fd164", "question_id": "qst_0420", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "e845cff62a0732a02d4c48bc84170e8a1a7617736bac41feea8709d1eaecee20", "question_id": "qst_0421", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "8dffa6e07b6b8e196ae6485ad413cb1f32ad953d6b047422adadc9239332cd14", "question_id": "qst_0422", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "386e4c1152f352462f78348049a87cda9f56273c2e6265f4ceda006ba0abf64a", "question_id": "qst_0423", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "e3342d317f281b26de2e52d9213189b1f588a1d282df45bb6de0e649b8df629c", "question_id": "qst_0424", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "0b10db3f5cf8c11444121d217b5b3468c9e5489a36a813350681980c1178044c", "question_id": "qst_0428", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "b09bb8fb79c79d2106f1ea53a94ba68734ec28fc86d861b69baeae855b7b3d95", "question_id": "qst_0429", "correct": false, "judge": "Codex qualitative reference review", "note": "Uses the obsolete per-request flag."}
+{"sha256": "08038ca3422d2c1f0a549481cf15df1e6e1eaaae291615a3c08e746e18feb514", "question_id": "qst_0430", "correct": false, "judge": "Codex qualitative reference review", "note": "Uses the superseded policy and excludes the enterprise BYOK add-on."}
+{"sha256": "45587394b34bb4acdcdada042acaa3adef2ea7bc46a9051403a19fd7f2e01e54", "question_id": "qst_0431", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "c734bfbf5cf08c91d3741f2e562b748168fcd3f22e641cda324b5e89bba4a503", "question_id": "qst_0435", "correct": false, "judge": "Codex qualitative reference review", "note": "Misses one of the three updates."}
+{"sha256": "eb4411bf5df4cf5d3d405fc33308d0e635f5f3737e2d8a4aee038d1cdc51d560", "question_id": "qst_0448", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "f5966ee487aaefa8174325e9d26615147b342cf1490071c61e7be06967d080b5", "question_id": "qst_0450", "correct": false, "judge": "Codex qualitative reference review", "note": "Counts two transcripts instead of eight."}
+{"sha256": "73c7c47aa18dadd098c3a7e06bc3f90a3b441a1ca30cda6fce5874e16d2c8a76", "question_id": "qst_0453", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "19856654966be27d72e31c2936d70e7b3282c8b18339b590fcf7ba5bcff267bb", "question_id": "qst_0455", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "db2837a52ffdafcaef2ca5d975020c5de0e12d843fd25737713d23807cb19750", "question_id": "qst_0457", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "c9b72e724a16ac3825c36249914e029270a66e5594bb464a3c8293d8e0fe21dd", "question_id": "qst_0459", "correct": false, "judge": "Codex qualitative reference review", "note": "Gives Friday instead of the dated deadline, March 5, 2026 (Thursday)."}
+{"sha256": "5f6be1d47f7b3ef12546b9ab89b628a653a6d9e583af239afdb54b659dc919e0", "question_id": "qst_0464", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "a3d2e9b37ecc6e7b397075102d27c75455cd44f684b93e23303baaae6b77d83a", "question_id": "qst_0465", "correct": false, "judge": "Codex qualitative reference review", "note": "Gives two relative reminders without the actual deadline."}
+{"sha256": "33e21b1e7cfecb7ad790b5368525eba3061ccbf4bfe065e1042f4ba66a3534ac", "question_id": "qst_0467", "correct": true, "judge": "Codex qualitative reference review"}
+{"sha256": "246e5f63cd1cb857de050ce2aafad1053b80d1d7951f3578b1e175143949876d", "question_id": "qst_0470", "correct": false, "judge": "Codex qualitative reference review", "note": "Omits the proposed conversation pinning and sequence-length-aware eviction."}
+{"sha256": "85f1744c876e974860c785c093eb906f237bf392bbe5e687e1beb7d54271dc3a", "question_id": "qst_0065", "correct": false, "judge": "Codex qualitative reference review", "note": "The cited 17:44 event is drafting a customer response. The requested incident start and mitigation were 16:09 and 16:34 UTC."}
+{"sha256": "3e77c4b8f884164d366d5a0b7c00e7e2c98515582da0b269dd0fe291f1961460", "question_id": "qst_0092", "correct": true, "judge": "Codex qualitative reference review", "note": "The deployment and traffic quotes directly support the start time, us-west-2 region, and three-hour ramp from 1% to 5%."}
+{"sha256": "49eb0b69201869527dfdf07f543ef625b08fa4cd5052f302b86d10919f4d7d08", "question_id": "qst_0190", "correct": false, "judge": "Codex qualitative reference review", "note": "Uses an unrelated OIDC incident to recommend removing aud. The product change removed optimize.legacy_hint."}

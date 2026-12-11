@@ -1,0 +1,41 @@
+{
+  "baseline": "results/rag_eval_adaptive_dev_20261128-224146",
+  "baseline_sha256": "f07e6a54fdfca28712d4a43e840439a697f2f895ecffc39134d0acc29a4f77d4",
+  "chunks_sha256": "9bbbe7ca8f8b061fb98d728c7dc5aecdfa4249abc0240f61d69358aad11e7708",
+  "questions": 310,
+  "eligible": 68,
+  "modes": {
+    "visible": {
+      "answerable_refusal": 49,
+      "answerable_answer": 2,
+      "unanswerable_refusal": 17
+    },
+    "same_docs": {
+      "answerable_refusal": 50,
+      "answerable_answer": 1,
+      "unanswerable_refusal": 17
+    }
+  },
+  "incremental_cost": {
+    "visible": {
+      "total_retry_ms": 397454.17991201975,
+      "calls": 68,
+      "tokens": 199843
+    },
+    "same_docs": {
+      "total_retry_ms": 406048.49338004715,
+      "calls": 68,
+      "tokens": 201843
+    }
+  },
+  "generator": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "generator_revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+  "max_prompt_tokens": 4096,
+  "max_new_tokens": 512,
+  "prompt_sha256": "bdc597388d7cfa45e24e7ef9317708017bdf7323ddac5a55100a38c3b7b77d76",
+  "implementation_sha256": {
+    "abstention_experiment": "c47e0061af037a9a1a1c26a7cd883987668ff70adf44b227f1eaa97f2c277cab",
+    "generation": "a7324aa32cb2a1c68a99bae1b2e45bd609fe68d7b448ebd2ebcc5215debaa45f",
+    "build_subset": "2535f3b599f8d060b8a8c175c4768287151bfa8217e04e72b8c332e51fed3f28"
+  }
+}

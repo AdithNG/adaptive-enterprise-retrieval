@@ -1,0 +1,3 @@
+{"key": "83aa66e006a0", "question_id": "qst_0065", "correct": false, "supported": false, "note": "The reference gives 16:09 and 16:34 UTC. The evidence timestamps drafting a customer response, not incident start or mitigation."}
+{"key": "71d40102dc43", "question_id": "qst_0092", "correct": true, "supported": true, "note": "The deploy-bot line establishes start time and region; the traffic line establishes the 1% to 5% three-hour ramp."}
+{"key": "bde84ecff32e", "question_id": "qst_0190", "correct": false, "supported": false, "note": "It attributes an Optimize 1.3 route-config change to an unrelated OIDC incident and recommends removing the wrong field."}

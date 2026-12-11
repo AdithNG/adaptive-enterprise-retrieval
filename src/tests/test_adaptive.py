@@ -140,6 +140,15 @@ class MetricTests(unittest.TestCase):
         self.assertAlmostEqual(missed["reciprocal_rank"], 1 / 6)
         self.assertIsNone(ranking_metrics(["a"], set())["ndcg@5"])
 
+    def test_ndcg_at_7_counts_ranks_six_and_seven(self):
+        ranked = ["a", "b", "c", "d", "e", "gold", "f"]
+        self.assertEqual(ranking_metrics(ranked, {"gold"})["ndcg@5"], 0.0)
+        self.assertAlmostEqual(ranking_metrics(ranked, {"gold"}, 7)["ndcg@7"], 1 / math.log2(7))
+        # Two gold documents at ranks 1 and 7: ideal DCG@7 puts them at ranks 1 and 2.
+        both = ranking_metrics(["g1", "a", "b", "c", "d", "e", "g2"], {"g1", "g2"}, 7)
+        self.assertAlmostEqual(both["ndcg@7"], (1 + 1 / math.log2(8)) / (1 + 1 / math.log2(3)))
+        self.assertIsNone(ranking_metrics(["a"], set(), 7)["ndcg@7"])
+
     def test_split_and_limit_filtering(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "q.jsonl"
@@ -170,6 +179,8 @@ class MetricTests(unittest.TestCase):
             self.assertEqual(set(summary["by_question_type"]), {"basic", "semantic"})
             self.assertIsNotNone(summary["p95_ms"])
             self.assertIn("ndcg@5", summary)
+            self.assertIn("ndcg@7", summary)
+            self.assertIsNotNone(summary["by_question_type"]["basic"]["ndcg@7"])
             self.assertTrue(run.name.startswith("retrieval_eval_adaptive_dev_"))
 
 
